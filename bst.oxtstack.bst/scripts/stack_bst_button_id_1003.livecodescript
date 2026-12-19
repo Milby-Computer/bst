@@ -3,25 +3,26 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBehavior" of card id 1002 of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: DNAS5rUvJX4uRuhl48nY5g==
+# Hash: GVwtF9/5+LbL7RmO1eXkPQ==
 */
 
 
-local sTemplatePropsA, sBasePath
+/*
+Binary Stack Tracker (BST)
+Use ".livecodescript" as extension for script exports since linting and syntax
+highlighting currently only works for files with that extension
+*/
 
-constant kExtension = ".livecodescript" // linting and syntax highlighting only works for .livecodescript
-constant kExtensions = "rev.livecode.oxtstack.hyperxtalk"
-constant kDisableLog = (false)
+
+//>CONSTANTS
 constant kDefaultPath = "/Users/milby/Desktop/BST/"
+constant kDisableLog = (false)
+constant kExtension = ".livecodescript"
 
-local sSkipSets         // custom property sets to skip
-local sSkipKeys         // custop property keys to skip (default set only)
-local sMissingTemplates // array of missing template props
-local sExportPath       // path for exported files
-local sSourcePath       // path for stacks to export
-local sStackPath        // path of current stack being worked
-local sInitialized
-local sLogFile
+//>LOCALS
+local sExportPath, sInitialized, sLogFile, sMissingTemplates, sSkipKeys
+local sSkipSets, sStackPath, sTemplatePropsA
+
 
 on bstInitialize pReInitialize
    if sInitialized is not true or pReInitialize is true then
@@ -35,8 +36,9 @@ on bstInitialize pReInitialize
    end if
 end bstInitialize
 
+
 on bstProcessStack pStack, pPath
-   local tStack, tFileName
+   local tFileName, tStack
    --
    bstInitialize
    --
@@ -67,8 +69,10 @@ on bstProcessStack pStack, pPath
    end try
 end bstProcessStack
 
+
 command exportStack pStackLongId, pPath
-   local tDataA, tStackName, tSubstack
+   local tDataA, tNewHash, tOldHash, tStackName
+   --
    bstInitialize
    --
    set the itemdel to "/"
@@ -90,7 +94,6 @@ command exportStack pStackLongId, pPath
    _log lf
    _log pStackLongId
    --
-   local tOldHash, tNewHash
    put url ("binfile:" & pPath & tStackName & ".md5") into tOldHash
    put messageDigest(url ("binfile:" & the filename of pStackLongId), "MD5") into tNewHash
    if tOldHash is tNewHash then
@@ -116,7 +119,8 @@ command exportStack pStackLongId, pPath
    _log "========================================"
 end exportStack
 
-command exportStackJson xDataA, pPath
+
+command exportStackJson @xDataA, pPath
    local tFileName, tJson
    --
    put getJson(xDataA) into tJson
@@ -125,8 +129,9 @@ command exportStackJson xDataA, pPath
    put textEncode(tJson, "UTF-8") into url ("binfile:" & tFilename)
 end exportStackJson
 
+
 command getStackData pStackName, @xDataA, pPath
-   local tStackLongID, tObjectID, tObjectLongID, tObjectLongName, tAddress
+   local tAddress, tObjectLongID, tObjectLongName, tStackLongID
    --
    //_log "getStackData" && pStackName
    put "stack" && _q(pStackName) into tStackLongID
@@ -182,6 +187,7 @@ command getStackData pStackName, @xDataA, pPath
    end repeat
 end getStackData
 
+
 command getChildControlData \
       pStackName,      /* stack short name            */ \
       @xDataA,         /* export data array           */ \
@@ -189,8 +195,8 @@ command getChildControlData \
       pObjectLongName, /* long name of parent control */ \
       pAddress         /* address in data array       */ \
       pPath            /* path to export folder       */
-   local tChildControlIDs, tControlLongID, tControlLongName, tSharedGroupIDs
-   local tStackLongID, tIndex
+   local tChildControlIDs, tControlLongID, tControlLongName, tIndex
+   local tSharedGroupIDs, tStackLongID
    --
    try
       if the dgProps["Control Type"] of pObjectLongID is "Data Grid" then
@@ -235,8 +241,9 @@ command getChildControlData \
    end repeat
 end getChildControlData
 
+
 command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
-   local tScript, tFileName, tHeader
+   local tFileName, tHeader, tScript
    --
    try
       if pObjectLongID is empty then exit exportScript
@@ -269,8 +276,9 @@ command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    put textEncode(tScript, "UTF-8") into url ("binfile:" & tFileName)
 end exportScript
 
+
 command getUniqueProps pObject, @xDataA, pAddress
-   local tKind, tProps, tControl, tIndex
+   local tControl, tIndex, tKeys, tKind, tLeft, tProps, tRight
    --
    //_log "getUniqueProps" && pObject
    put word 1 of pObject into tKind
@@ -323,7 +331,6 @@ command getUniqueProps pObject, @xDataA, pAddress
    // split fileName property into name and path
    // record path relative to the stack path
    if xDataA[pAddress]["properties"]["filename"] is not empty then
-      local tLeft, tRight
       put xDataA[pAddress]["properties"]["filename"] into tLeft
       put sStackPath into tRight
       set the itemdel to "/"
@@ -335,7 +342,6 @@ command getUniqueProps pObject, @xDataA, pAddress
       put item 1 to -2 of tLeft into xDataA[pAddress]["properties"]["filepath"]
    end if
    --
-   local tKeys
    put the keys of xDataA[pAddress]["properties"] into tKeys
    repeat for each line l in tKeys
       if xDataA[pAddress]["properties"][l] is tProps[l] then
@@ -354,6 +360,7 @@ command getUniqueProps pObject, @xDataA, pAddress
    end try
 end getUniqueProps
 
+
 command getNonSharedText pObject, @xDataA, pAddress
    local tCardIds, tControl
    --
@@ -370,8 +377,10 @@ command getNonSharedText pObject, @xDataA, pAddress
    end repeat
 end getNonSharedText
 
+
 command getPropertySets pObject, @xDataA, pAddress
    local tControl, tIndex
+   --
    //_log "getPropertySets" && pObject
    if word 1 of pObject is "stack" then
       put the short name of pObject into tControl
@@ -405,8 +414,9 @@ command getPropertySets pObject, @xDataA, pAddress
    end try
 end getPropertySets
 
+
 command processArray @xDataA
-   local tLevel, tKeys, tPath, tObject
+   local tKeys, tLevel, tObject, tPath
    --
    if xDataA is not an array then exit processArray
    --
@@ -438,8 +448,10 @@ command processArray @xDataA
    end repeat
 end processArray
 
+
 command processKey @xDataA, pPath, pObject
-   local tFileName, tProp, tIsImageText, tKey, tExtension
+   local tExtension, tFileName, tIsImageText, tKey, tProp
+   --
    repeat for each element tElement in pPath
       if tElement is in "childcontrols,$state,properties" then next repeat
       put tElement & "_" after tFileName
@@ -471,6 +483,7 @@ command processKey @xDataA, pPath, pObject
    end if
 end processKey
 
+
 command getTemplateProps
    put the properties of the templateAudioClip into sTemplatePropsA["audioclip"]
    put the properties of the templateButton into sTemplatePropsA["button"]
@@ -490,6 +503,7 @@ command getTemplateProps
    end if
 end getTemplateProps
 
+
 private function _longName pObjectLongID, pParentLongName
    try
       return (the abbreviated name of pObjectLongID) && "of" && pParentLongName
@@ -498,17 +512,18 @@ private function _longName pObjectLongID, pParentLongName
    end try
 end _longName
 
+
 private command _log pText
+   local tText
+   --
    if kDisableLog is true then exit _log
    --
    put the long time & " - " & line 1 of pText & lf after url ("file:" & sLogFile)
    delete line 1 of pText
    if pText is empty then exit _log
    --
-   local tText
    repeat for each line tLine in pText
       put "   " & tLine & lf after tText
    end repeat
    put tText after url ("file:" & sLogFile)
 end _log
-
