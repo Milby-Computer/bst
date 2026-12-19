@@ -1,0 +1,514 @@
+Script "stack_bst_button_id_1003"
+
+/*
+# Name: button "bstBehavior" of card id 1002 of stack "bst"
+# ID:   button id 1003 of card id 1002 of stack "bst"
+# Hash: DNAS5rUvJX4uRuhl48nY5g==
+*/
+
+
+local sTemplatePropsA, sBasePath
+
+constant kExtension = ".livecodescript" // linting and syntax highlighting only works for .livecodescript
+constant kExtensions = "rev.livecode.oxtstack.hyperxtalk"
+constant kDisableLog = (false)
+constant kDefaultPath = "/Users/milby/Desktop/BST/"
+
+local sSkipSets         // custom property sets to skip
+local sSkipKeys         // custop property keys to skip (default set only)
+local sMissingTemplates // array of missing template props
+local sExportPath       // path for exported files
+local sSourcePath       // path for stacks to export
+local sStackPath        // path of current stack being worked
+local sInitialized
+local sLogFile
+
+on bstInitialize pReInitialize
+   if sInitialized is not true or pReInitialize is true then
+      getTemplateProps
+      --
+      put the cSkipSets of this stack into sSkipSets
+      put the cSkipKeys of this stack into sSkipKeys
+      --
+      ensureFolder kDefaultPath
+      put true into sInitialized
+   end if
+end bstInitialize
+
+on bstProcessStack pStack, pPath
+   local tStack, tFileName
+   --
+   bstInitialize
+   --
+   put kDefaultPath & pStack & ".log" into sLogFile
+   set the itemdel to "/"
+   put the filename of stack pStack into tFileName
+   if tFileName is empty and pPath is empty then
+      _log "Cannot process an unsaved stack:" && pStack
+      exit bstProcessStack
+   end if
+   if pPath is empty then
+      put item 1 to -2 of tFileName into pPath
+   end if
+   if item 2 of pPath is "Applications" then
+      put kDefaultPath into pPath
+   end if
+   if char -1 of pPath is not "/" then put "/" after pPath
+   try
+      lock messages
+      put the long id of stack (pStack) into tStack
+      put the long id of stack (the mainstack of tStack) into tStack
+      unlock messages
+      exportStack tStack, pPath
+   catch e
+      if tStack is empty then put pPath && pStack into tStack
+      _log "Cannot process" && tStack & lf & e
+      exit bstProcessStack
+   end try
+end bstProcessStack
+
+command exportStack pStackLongId, pPath
+   local tDataA, tStackName, tSubstack
+   bstInitialize
+   --
+   set the itemdel to "/"
+   put the short name of pStackLongId into tStackName
+   put tStackName into tDataA["#mainstack"]
+   put item 1 to -2 of the filename of pStackLongId into sStackPath
+   put pPath & (item -1 of the filename of pStackLongId) \
+         & ".bst/" into pPath
+   ensureFolder pPath
+   put pPath into sExportPath
+   --
+   put sExportPath & (item -1 of the filename of pStackLongId) \
+         & ".log" into sLogFile
+   delete file sLogFile -- clear log file
+   _log "========================================"
+   _log "Starting export"
+   _log "-- Source:" && sStackPath
+   _log "-- Destination:" && sExportPath
+   _log lf
+   _log pStackLongId
+   --
+   local tOldHash, tNewHash
+   put url ("binfile:" & pPath & tStackName & ".md5") into tOldHash
+   put messageDigest(url ("binfile:" & the filename of pStackLongId), "MD5") into tNewHash
+   if tOldHash is tNewHash then
+      _log "Stack" && tStackName && "has not changed, skipping export"
+      --exit exportStack
+   end if
+   --
+   revDeleteFolder pPath & "assets"
+   revDeleteFolder pPath & "scripts"
+   ensureFolder pPath & "assets/"
+   ensureFolder pPath & "scripts/"
+   --
+   getStackData tStackName, tDataA, pPath
+   repeat for each line tSubstack in tDataA[tStackName]["#substacks"]
+      getStackData tSubstack, tDataA, pPath
+   end repeat
+   --
+   processArray tDataA
+   exportStackJson tDataA, pPath
+   put tNewHash into url ("binfile:" & pPath & tStackName & ".md5")
+   --
+   _log "Ending export"
+   _log "========================================"
+end exportStack
+
+command exportStackJson xDataA, pPath
+   local tFileName, tJson
+   --
+   put getJson(xDataA) into tJson
+   --
+   put pPath & xDataA["#mainstack"] & ".json" into tFileName
+   put textEncode(tJson, "UTF-8") into url ("binfile:" & tFilename)
+end exportStackJson
+
+command getStackData pStackName, @xDataA, pPath
+   local tStackLongID, tObjectID, tObjectLongID, tObjectLongName, tAddress
+   --
+   //_log "getStackData" && pStackName
+   put "stack" && _q(pStackName) into tStackLongID
+   if pStackName is not xDataA["#mainstack"] then
+      put " of stack" && _q(xDataA["#mainstack"]) after tStackLongID
+   else
+      put the substacks of tStackLongID into \
+            xDataA[pStackName]["#substacks"]
+   end if
+   --
+   // ensure group-editing mode is disabled
+   // cardIDs are not properly returned if enabled
+   try
+      set the editBackground of stack pStackName to false
+   end try
+   --
+   put pStackName into tAddress[1]
+   getUniqueProps tStackLongID, xDataA, tAddress
+   getPropertySets tStackLongID, xDataA, tAddress
+   exportScript pStackName, tStackLongID, tStackLongID, pPath
+   put "childcontrols" into tAddress[2]
+   --
+   put tStackLongID into xDataA[pStackName]["longID"]
+   put the backgroundIDs of tStackLongID into xDataA[pStackName]["backgroundIDs"]
+   put the sharedGroupIDs of tStackLongID into xDataA[pStackName]["sharedGroupIDs"]
+   put the cardIDs of tStackLongID into xDataA[pStackName]["cardIDs"]
+   --
+   // Manually build all long IDs so that the short stack name is used
+   // and to ensure that references do not change based on whether a
+   // card has been visited and which card is currently selected
+   --
+   // save background and shared group scripts and objects
+   repeat for each line tObjectID in xDataA[pStackName]["sharedGroupIDs"]
+      // background/shared groups can provide inconsistent long IDs
+      // force a short version that does not use group/card
+      put "bkgnd id" && tObjectID && "of" && tStackLongID into tObjectLongID
+      put _longName(tObjectLongID, tStackLongID) into tObjectLongName
+      put "bkgnd" into word 1 of tObjectLongName
+      getUniqueProps tObjectLongID, xDataA, tAddress
+      getPropertySets tObjectLongID, xDataA, tAddress
+      exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
+   end repeat
+   --
+   // save card scripts and objects
+   repeat for each line tObjectID in xDataA[pStackName]["cardIDs"]
+      put "card id" && tObjectID && "of" && tStackLongID into tObjectLongID
+      put _longName(tObjectLongID, tStackLongID) into tObjectLongName
+      getUniqueProps tObjectLongID, xDataA, tAddress
+      getPropertySets tObjectLongID, xDataA, tAddress
+      exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
+   end repeat
+end getStackData
+
+command getChildControlData \
+      pStackName,      /* stack short name            */ \
+      @xDataA,         /* export data array           */ \
+      pObjectLongID,   /* long ID of parent control   */ \
+      pObjectLongName, /* long name of parent control */ \
+      pAddress         /* address in data array       */ \
+      pPath            /* path to export folder       */
+   local tChildControlIDs, tControlLongID, tControlLongName, tSharedGroupIDs
+   local tStackLongID, tIndex
+   --
+   try
+      if the dgProps["Control Type"] of pObjectLongID is "Data Grid" then
+         // do not export the automatically generated dgGrid groups and controls
+         put "#data grid group" into xDataA[pAddress]["childcontrols"]
+         exit getChildControlData
+      end if
+      --
+      put the childControlIDs of pObjectLongID into tChildControlIDs
+      if tChildControlIDs is empty then exit getChildControlData
+   catch tError
+      exit getChildControlData
+   end try
+   --
+   //_log "getChildControlData" && pObjectLongID
+   put xDataA[pStackName]["longID"] into tStackLongID
+   put xDataA[pStackName]["sharedGroupIDs"] into tSharedGroupIDs
+   --
+   put item 2 of the extents of pAddress into tIndex
+   put word 3 of pObjectLongID into pAddress[tIndex + 1]
+   --
+   if xDataA[pAddress]["customproperties"]["viewProp"] is not empty then
+      // do not export data view group child controls
+      put "#data view group" into xDataA[pAddress]["childcontrols"]
+      exit getChildControlData
+   end if
+   --
+   put "childcontrols" into pAddress[tIndex + 2]
+   --
+   repeat for each line tControlID in tChildControlIDs
+      if tControlID is among the lines of tSharedGroupIDs then
+         put "#shared group" into xDataA[pAddress][tControlID]
+         next repeat
+      end if
+      put the abbreviated id of control id tControlID of tStackLongID && "of" \
+            && pObjectLongID into tControlLongID
+      put _longName(tControlLongID, pObjectLongName) into tControlLongName
+      getUniqueProps tControlLongID, xDataA, pAddress
+      getPropertySets tControlLongID, xDataA, pAddress
+      exportScript pStackName, tControlLongID, tControlLongName, pPath
+      getChildControlData pStackName, xDataA, tControlLongID, tControlLongName, pAddress, pPath
+   end repeat
+end getChildControlData
+
+command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
+   local tScript, tFileName, tHeader
+   --
+   try
+      if pObjectLongID is empty then exit exportScript
+      if the script of pObjectLongID is empty then exit exportScript
+   catch e
+      exit exportScript
+   end try
+   --
+   //_log "exportScript" && pObjectLongID
+   put the script of pObjectLongID into tScript
+   --
+   // generate file name
+   put "stack_" & pStackName into tFileName
+   if word 1 of pObjectLongID is not "stack" then
+      put "_" & word 1 to 3 of pObjectLongID after tFileName
+   end if
+   put bstSanitizeFileName(tFileName) into tFileName
+   --
+   // build file header
+   put "Script" && _q(tFileName) & lf & lf into tHeader
+   put "/*" & lf after tHeader
+   put "# Name:" && pObjectLongName & lf after tHeader
+   put "# ID:  " && pObjectLongID & lf after tHeader
+   put "# Hash:" && base64encode(messageDigest(tScript, "MD5")) & lf after tHeader
+   put "*/" & lf after tHeader
+   --
+   put tHeader & lf & lf before tScript
+   --
+   put pPath & "scripts/" & tFileName & kExtension into tFileName
+   put textEncode(tScript, "UTF-8") into url ("binfile:" & tFileName)
+end exportScript
+
+command getUniqueProps pObject, @xDataA, pAddress
+   local tKind, tProps, tControl, tIndex
+   --
+   //_log "getUniqueProps" && pObject
+   put word 1 of pObject into tKind
+   if tKind is "stack" then
+      put the short name of pObject into tControl
+   else
+      put word 3 of pObject into tControl
+      put item 2 of the extents of pAddress into tIndex
+      put tControl into pAddress[tIndex + 1]
+   end if
+   --
+   // getting properties of a colorPalette or toolbar crashes HyperXTalk
+   // using a try block does not prevent the crash, so we skip it entirely
+   if tKind is among the items of "colorPalette,toolbar" then
+      put "%no properties%" into xDataA[pAddress]["properties"]
+   else
+      try
+         put the properties of pObject into xDataA[pAddress]["properties"]
+      catch e
+         put "%no properties%" into xDataA[pAddress]["properties"]
+      end try
+   end if
+   put sTemplatePropsA[tKind] into tProps
+   --
+   if tKind is "widget" then
+      put the kind of pObject into xDataA[pAddress]["$kind"]
+      //_log "exporting widget" && pObject & lf & xDataA[pAddress]["$kind"]
+      // widgets without export code crash HyperXTalk, so we skip them
+      if xDataA[pAddress]["$kind"] is not among the items of \
+            "com.livecode.widget.colorSwatch,com.livecode.widget.gradientRampEditor," \
+            & "com.livecode.widget.tile" then
+         export pObject to array xDataA[pAddress]
+      end if
+      put the id of pObject into tProps["id"]
+      put the rect of pObject into tProps["rect"]
+      put the short name of pObject into tProps["name"]
+      put the layer of pObject into tProps["layer"]
+      put tProps into xDataA[pAddress]["properties"]
+      put empty into tProps
+   else if tKind is "field" and xDataA[pAddress]["properties"]["sharedText"] is false \
+         and pAddress[3] is in xDataA[pAddress[1]]["sharedGroupIDs"] then
+      getNonSharedText pObject, xDataA, pAddress
+   else if tKind is "image" then
+      put the paintCompression of pObject into xDataA[pAddress]["properties"]["paintCompression"]
+   else if tProps is empty then
+      _log tKind && "does not have property template"
+      put true into sMissingTemplates[tKind]
+   end if
+   --
+   // split fileName property into name and path
+   // record path relative to the stack path
+   if xDataA[pAddress]["properties"]["filename"] is not empty then
+      local tLeft, tRight
+      put xDataA[pAddress]["properties"]["filename"] into tLeft
+      put sStackPath into tRight
+      set the itemdel to "/"
+      repeat while item 1 of tLeft is item 1 of tRight
+         delete item 1 of tLeft
+         delete item 1 of tRight
+      end repeat
+      put item -1 of tLeft into xDataA[pAddress]["properties"]["filename"]
+      put item 1 to -2 of tLeft into xDataA[pAddress]["properties"]["filepath"]
+   end if
+   --
+   local tKeys
+   put the keys of xDataA[pAddress]["properties"] into tKeys
+   repeat for each line l in tKeys
+      if xDataA[pAddress]["properties"][l] is tProps[l] then
+         delete variable xDataA[pAddress]["properties"][l]
+      end if
+   end repeat
+   // HXT added `markdownText` but it duplicates data already captured
+   // Removing the key and only keeping the `htmltext` export
+   delete variable xDataA[pAddress]["properties"]["markdownText"]
+   --
+   try
+      put the name of pObject into xDataA[pAddress]["#name"]
+   catch e
+      put tKind && tControl into xDataA[pAddress]["#name"]
+      _log "error getting name for" && pObject && ":" && e
+   end try
+end getUniqueProps
+
+command getNonSharedText pObject, @xDataA, pAddress
+   local tCardIds, tControl
+   --
+   put xDataA[pAddress[1]]["cardIDs"] into tCardIds
+   repeat for each line tCardId in tCardIds
+      put "control id" && word 3 of pObject && "of card id" && tCardId && \
+            "of stack" && _q(pAddress[1]) into tControl
+      try
+         put the htmltext of tControl into \
+               xDataA[pAddress]["properties"]["htmlText"][tCardId]
+      catch e
+         _log "error getting nonsharedtext for" && pObject & lf & e
+      end try
+   end repeat
+end getNonSharedText
+
+command getPropertySets pObject, @xDataA, pAddress
+   local tControl, tIndex
+   //_log "getPropertySets" && pObject
+   if word 1 of pObject is "stack" then
+      put the short name of pObject into tControl
+   else
+      put word 3 of pObject into tControl
+      put item 2 of the extents of pAddress into tIndex
+      put tControl into pAddress[tIndex + 1]
+   end if
+   --
+   try
+      repeat for each line l in the custompropertysets of pObject
+         -- line 1 is "cREVGeneral", this is to catch the "cREVGeneral[...]" entries
+         if l begins with line 1 of sSkipSets then next repeat
+         if l is among the lines of sSkipSets then next repeat
+         put the customproperties[l] of pObject into \
+               xDataA[pAddress]["custompropertysets"][l]
+      end repeat
+      --
+      put the customproperties of pObject into xDataA[pAddress]["customproperties"]
+      if xDataA[pAddress]["customproperties"] is empty then
+         delete variable xDataA[pAddress]["customproperties"]
+      else
+         repeat for each key l in xDataA[pAddress]["customproperties"]
+            if l is among the lines of sSkipKeys then
+               delete variable xDataA[pAddress]["customproperties"][l]
+            end if
+         end repeat
+      end if
+   catch e
+      _log "error getting customproperties for" && pObject & lf & e
+   end try
+end getPropertySets
+
+command processArray @xDataA
+   local tLevel, tKeys, tPath, tObject
+   --
+   if xDataA is not an array then exit processArray
+   --
+   set the caseSensitive to true
+   put 1 into tLevel
+   put the keys of xDataA into tKeys[tLevel]
+   sort tKeys[tLevel]
+   repeat until tLevel is 0
+      put line 1 of tKeys[tLevel] into tPath[tLevel]
+      delete line 1 of tKeys[tLevel]
+      if xDataA[tPath] is an array then
+         if xDataA[tPath]["#name"] is not empty then
+            put xDataA[tPath]["#name"] into tObject[tLevel]
+         else
+            put tObject[tLevel-1] into tObject[tLevel]
+         end if
+         add 1 to tLevel
+         put the keys of xDataA[tPath] into tKeys[tLevel]
+         sort tKeys[tLevel]
+      else
+         processKey xDataA, tPath, tObject[tLevel-1]
+         if tKeys[tLevel] is empty then
+            delete variable tKeys[tLevel]
+            delete variable tPath[tLevel]
+            delete variable tObject[tLevel]
+            subtract 1 from tLevel
+         end if
+      end if
+   end repeat
+end processArray
+
+command processKey @xDataA, pPath, pObject
+   local tFileName, tProp, tIsImageText, tKey, tExtension
+   repeat for each element tElement in pPath
+      if tElement is in "childcontrols,$state,properties" then next repeat
+      put tElement & "_" after tFileName
+   end repeat
+   delete char -1 of tFileName
+   put bstSanitizeFileName(tFileName) into tFileName
+   put item 2 of the extents of pPath into tKey
+   put pPath[tKey] into tProp
+   if tProp is an integer then put pPath[tKey-1] into tProp
+   put (word 1 of pObject is "image") and (tProp is "text") into tIsImageText
+   --
+   if len(xDataA[pPath]) > 256 or tIsImageText then
+      if tIsImageText then
+         put "paintCompression" into pPath[tKey]
+         put xDataA[pPath] into tExtension
+         delete variable xDataA[pPath]
+         put tProp into pPath[tKey]
+         if tExtension is empty then put "image" into tExtension
+         put "assets/" & tFilename & "." & tExtension into tFileName
+         put xDataA[pPath] into url ("binfile:" & sExportPath & tFileName)
+      else if tProp is among the items of "htmltext,text,svg path" then
+         put "assets/" & tFilename & ".txt" into tFileName
+         put textEncode(xDataA[pPath], "UTF-8") into url ("binfile:" & sExportPath & tFileName)
+      else
+         put "assets/" & tFilename & ".bin" into tFileName
+         put xDataA[pPath] into url ("binfile:" & sExportPath & tFileName)
+      end if
+      put "%file%:" && tFileName into xDataA[pPath]
+   end if
+end processKey
+
+command getTemplateProps
+   put the properties of the templateAudioClip into sTemplatePropsA["audioclip"]
+   put the properties of the templateButton into sTemplatePropsA["button"]
+   put the properties of the templateCard into sTemplatePropsA["card"]
+   put the properties of the templateField into sTemplatePropsA["field"]
+   put the properties of the templateGraphic into sTemplatePropsA["graphic"]
+   put the properties of the templateGroup into sTemplatePropsA["group"]
+   put the properties of the templateGroup into sTemplatePropsA["bkgnd"]
+   put the properties of the templateImage into sTemplatePropsA["image"]
+   put the properties of the templateScrollbar into sTemplatePropsA["scrollbar"]
+   put the properties of the templateStack into sTemplatePropsA["stack"]
+   -- the following templates crash LiveCode and HyperXTalk
+   if getIDE() is "OpenXTalk" then
+      put the properties of the templateEPS into sTemplatePropsA["eps"]
+      put the properties of the templatePlayer into sTemplatePropsA["player"]
+      put the properties of the templateVideoClip into sTemplatePropsA["videoclip"]
+   end if
+end getTemplateProps
+
+private function _longName pObjectLongID, pParentLongName
+   try
+      return (the abbreviated name of pObjectLongID) && "of" && pParentLongName
+   catch e
+      return pObjectLongID
+   end try
+end _longName
+
+private command _log pText
+   if kDisableLog is true then exit _log
+   --
+   put the long time & " - " & line 1 of pText & lf after url ("file:" & sLogFile)
+   delete line 1 of pText
+   if pText is empty then exit _log
+   --
+   local tText
+   repeat for each line tLine in pText
+      put "   " & tLine & lf after tText
+   end repeat
+   put tText after url ("file:" & sLogFile)
+end _log
+

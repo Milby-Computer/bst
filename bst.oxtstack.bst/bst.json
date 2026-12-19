@@ -1,0 +1,54 @@
+{
+   "#mainstack":"bst",
+   "bst":{
+      "#name":"stack \"bst\"",
+      "#substacks":"",
+      "backgroundIDs":"",
+      "cardIDs":1002,
+      "childcontrols":{
+         "1002":{
+            "#name":"card id 1002",
+            "childcontrols":{
+               "1003":{
+                  "#name":"button \"bstBehavior\"",
+                  "properties":{
+                     "id":1003,
+                     "layer":1,
+                     "name":"bstBehavior",
+                     "rect":"128,32,264,60",
+                     "traversalOn":false
+                  }
+               },
+               "1004":{
+                  "#name":"button \"stackBehavior\"",
+                  "properties":{
+                     "id":1004,
+                     "layer":2,
+                     "name":"stackBehavior",
+                     "rect":"134,66,262,89",
+                     "traversalOn":false
+                  }
+               }
+            },
+            "properties":{
+               "id":1002
+            }
+         }
+      },
+      "customproperties":{
+         "cSkipKeys":"",
+         "cSkipSets":"cREVGeneral\ncREVGeometrycache\ncREVGeometrycacheIDs\nbwmScriptTracker\nSmartCrumbsVCW"
+      },
+      "longID":"stack \"bst\"",
+      "properties":{
+         "behavior":"button id 1004 of stack \"bst\"",
+         "fileName":"bst.oxtstack",
+         "id":1004,
+         "name":"bst",
+         "rect":"197,116,597,516",
+         "textSize":16,
+         "title":"Binary Stack Tracker"
+      },
+      "sharedGroupIDs":""
+   }
+}
