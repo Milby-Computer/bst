@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBehavior" of card id 1002 of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: GVwtF9/5+LbL7RmO1eXkPQ==
+# Hash: e9ude+C8uzVAwQnOxz3+jA==
 */
 
 
@@ -24,6 +24,9 @@ local sExportPath, sInitialized, sLogFile, sMissingTemplates, sSkipKeys
 local sSkipSets, sStackPath, sTemplatePropsA
 
 
+
+private function ____bst
+end ____bst
 on bstInitialize pReInitialize
    if sInitialized is not true or pReInitialize is true then
       getTemplateProps
@@ -504,6 +507,104 @@ command getTemplateProps
 end getTemplateProps
 
 
+
+private function ____json
+end ____json
+
+# figure out the json handler to use
+function getJson pData
+   switch getIde()
+      case "HyperXTalk"
+         return JSONStringify(pData, empty, true)
+         break
+      case "OpenXTalk"
+         return getPrettyJson(jsonEncode(pData, empty, "marks"))
+         break
+      case "LiveCode"
+         return jsonEncodeForDisplay(pData)
+         break
+   end switch
+end getJson
+
+
+# pretty output for OXT
+function getPrettyJson pData, pIndentSize
+   local tFormatted, tIndent
+   local tInEscape = "false"
+   local tInString = "false"
+   --
+   if pIndentSize is not an integer or pIndentSize > 10 then put 3 into pIndentSize
+   --
+   repeat for pIndentSize
+      put space after kSpace
+   end repeat
+   --
+   repeat for each codepoint tPoint in pData
+      if tInString then
+         put tPoint after tFormatted
+         if tInEscape then
+            put false into tInEscape
+         else if tPoint is "\" then
+            put true into tInEscape
+         else if tPoint is quote then
+            put false into tInString
+         end if
+         next repeat
+      end if
+      --
+      switch tPoint
+         case "{"
+         case "["
+            put kSpace after tIndent
+            put tPoint & lf & tIndent after tFormatted
+            break
+         case "}"
+         case "]"
+            delete char - pIndentSize to - 1 of tIndent
+            put lf & tIndent & tPoint after tFormatted
+            break
+         case comma
+            put comma & lf & tIndent after tFormatted
+            break
+         case quote
+            put true into tInString
+            -- fall through to default
+         default
+            put tPoint after tFormatted
+      end switch
+   end repeat
+   --
+   return tFormatted
+end getPrettyJson
+
+
+# figure out which engine being used
+function getIde
+   local tHome
+   --
+   try
+      put the long name of stack "home" into tHome
+   catch e
+      put the commandName into tHome
+   end try
+   --
+   if tHome contains "hyperx" then
+      return "HyperXTalk"
+   else if tHome contains "oxt" then
+      return "OpenXTalk"
+   else if tHome contains "livecode" then
+      return "LiveCode"
+   else
+      return "unknown"
+   end if
+end getIde
+
+
+
+private function ____utilities
+end ____utilities
+
+# generate rugged long name
 private function _longName pObjectLongID, pParentLongName
    try
       return (the abbreviated name of pObjectLongID) && "of" && pParentLongName
@@ -511,6 +612,11 @@ private function _longName pObjectLongID, pParentLongName
       return pObjectLongID
    end try
 end _longName
+
+
+function _q pText
+   return quote & pText & quote
+end _q
 
 
 private command _log pText
@@ -527,3 +633,75 @@ private command _log pText
    end repeat
    put tText after url ("file:" & sLogFile)
 end _log
+
+
+
+private function ____fileFunctions
+end ____fileFunctions
+
+# recursively make sure a folder path exists
+command ensureFolder pFolder
+   set the itemDelimiter to slash
+   repeat with x = 2 to the number of items of pFolder
+      if there is no folder item 1 to x of pFolder then
+         create folder (item 1 to x of pFolder)
+      end if
+   end repeat
+end ensureFolder
+
+
+function bstSanitizeFileName pFileName, pReplacement
+   local tCleanName
+   --
+   // Default to removing invalid characters if no replacement is passed
+   if pReplacement is empty then put "" into pReplacement
+   --
+   // Remove standard illegal file system characters: \ / : * ? " < > |
+   put replaceText(pFileName, "[\\/:*?"&quote&"<>|]", pReplacement) into tCleanName
+   --
+   // Change spaces to underscore
+   replace space with "_" in tCleanName
+   --
+   // Remove non-printable ASCII control characters (0-31)
+   put replaceText(tCleanName, "[\x00-\x1F]", "") into tCleanName
+   --
+   // Trim leading/trailing spaces and trailing periods (invalid in Windows)
+   put replaceText(tCleanName, "^[ .]+|[ .]+$", "") into tCleanName
+   --
+   // Fallback if the entire string was wiped out
+   if tCleanName is empty then put "untitled" into tCleanName
+   --
+   return tCleanName
+end bstSanitizeFileName
+
+
+# Delete a folder with contents
+private command revDeleteFolder pSrcFolder
+   set the itemdelimiter to "."
+   if the platform is "Win32" then
+      revSetWindowsShellCommand
+      -- check for Win 2000, XP, Vista
+      if item 1 of (word 2 of the systemVersion) >= "5" then
+         get shell ("rmdir /s /q" && revWindowsFromUnixPath(quote&pSrcFolder&quote))
+      else
+         get shell ("deltree /Y" && revWindowsFromUnixPath(quote&pSrcFolder&quote))
+      end if
+   else
+      get shell ("rm -rf" && quote&pSrcFolder&quote)
+   end if
+   return the result
+end revDeleteFolder
+
+
+# Convert path from unix to windows
+private function revWindowsFromUnixPath pUnixPath
+   replace "/" with "\" in pUnixPath
+   return pUnixPath
+end revWindowsFromUnixPath
+
+
+private command revSetWindowsShellCommand
+   if the platform is not "Win32" then exit revSetWindowsShellCommand
+   set the hideConsoleWindows to true
+   set the shellCommand to $COMSPEC
+end revSetWindowsShellCommand
