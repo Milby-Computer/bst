@@ -15,7 +15,7 @@
                      "id":1003,
                      "layer":1,
                      "name":"bstBackScript",
-                     "rect":"128,32,264,60",
+                     "rect":"24,198,188,221",
                      "traversalOn":false
                   }
                },
@@ -25,49 +25,7 @@
                      "id":1004,
                      "layer":2,
                      "name":"stackBehavior",
-                     "rect":"134,66,262,89",
-                     "traversalOn":false
-                  }
-               },
-               "1005":{
-                  "#name":"widget \"ExportOnSave\"",
-                  "$kind":"com.livecode.widget.switchbutton",
-                  "$state":{
-                     "highlight":true,
-                     "showBorder":true
-                  },
-                  "properties":{
-                     "id":1005,
-                     "layer":3,
-                     "name":"ExportOnSave",
-                     "rect":"138,118,186,141"
-                  }
-               },
-               "1006":{
-                  "#name":"field \"ExportOnSaveLabel\"",
-                  "custompropertysets":{
-                     "cRevTable":{
-                        "cellEdit":false,
-                        "cellFormat":false,
-                        "maxColumnCount":""
-                     }
-                  },
-                  "properties":{
-                     "autoHilite":false,
-                     "dontWrap":true,
-                     "fixedLineHeight":false,
-                     "htmlText":"<p>Export On Save:</p>",
-                     "id":1006,
-                     "layer":4,
-                     "lockText":true,
-                     "name":"ExportOnSaveLabel",
-                     "opaque":false,
-                     "rect":"34,118,141,141",
-                     "sharedText":true,
-                     "showBorder":false,
-                     "style":"transparent",
-                     "textAlign":"right",
-                     "textSize":12,
+                     "rect":"24,268,188,291",
                      "traversalOn":false
                   }
                },
@@ -75,10 +33,62 @@
                   "#name":"button \"bstSaveFrontScript\"",
                   "properties":{
                      "id":1007,
-                     "layer":5,
+                     "layer":3,
                      "name":"bstSaveFrontScript",
-                     "rect":"208,118,372,141",
+                     "rect":"24,233,188,256",
                      "traversalOn":false
+                  }
+               },
+               "1008":{
+                  "#name":"group id 1008",
+                  "childcontrols":{
+                     "1005":{
+                        "#name":"widget \"ExportOnSave\"",
+                        "$kind":"com.livecode.widget.switchbutton",
+                        "$state":{
+                           "highlight":true,
+                           "showBorder":true
+                        },
+                        "properties":{
+                           "id":1005,
+                           "layer":5,
+                           "name":"ExportOnSave",
+                           "rect":"122,18,170,41"
+                        }
+                     },
+                     "1006":{
+                        "#name":"field \"ExportOnSaveLabel\"",
+                        "custompropertysets":{
+                           "cRevTable":{
+                              "cellEdit":false,
+                              "cellFormat":false,
+                              "maxColumnCount":""
+                           }
+                        },
+                        "properties":{
+                           "autoHilite":false,
+                           "dontWrap":true,
+                           "fixedLineHeight":false,
+                           "htmlText":"<p>Export On Save:</p>",
+                           "id":1006,
+                           "layer":6,
+                           "lockText":true,
+                           "name":"ExportOnSaveLabel",
+                           "opaque":false,
+                           "rect":"18,18,125,41",
+                           "sharedText":true,
+                           "showBorder":false,
+                           "style":"transparent",
+                           "textAlign":"right",
+                           "textSize":12,
+                           "traversalOn":false
+                        }
+                     }
+                  },
+                  "properties":{
+                     "id":1008,
+                     "layer":4,
+                     "rect":"14,14,174,45"
                   }
                }
             },
@@ -96,7 +106,7 @@
       "properties":{
          "behavior":"button id 1004 of stack \"bst\"",
          "fileName":"bst.oxtstack",
-         "id":1007,
+         "id":1008,
          "name":"bst",
          "rect":"285,196,685,596",
          "textSize":16,

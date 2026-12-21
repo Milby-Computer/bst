@@ -1,8 +1,8 @@
 Script "stack_bst_widget_id_1005"
 
 /*
-# Name: widget "ExportOnSave" of card "BST_Card" of stack "bst"
-# ID:   widget id 1005 of card id 1002 of stack "bst"
+# Name: widget "ExportOnSave" of group id 1008 of card "BST_Card" of stack "bst"
+# ID:   widget id 1005 of group id 1008 of card id 1002 of stack "bst"
 # Hash: ms8aIFZ6Ufe43TBavfJxOQ==
 */
 

@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: 5fmM/Mk/FXTcWGYjCxXJIg==
+# Hash: CkrER95aU8PwTplCzsqv4A==
 */
 
 
@@ -194,13 +194,7 @@ private command getStackData pStackName, @xDataA, pPath
 end getStackData
 
 
-private command getChildControlData \
-      pStackName, \
-      @xDataA, \
-      pObjectLongID, \
-      pObjectLongName, \
-      pAddress, \
-      pPath
+private command getChildControlData pStackName, @xDataA, pObjectLongID, pObjectLongName, pAddress, pPath
    local tChildControlIDs, tControlLongID, tControlLongName, tIndex
    local tSharedGroupIDs, tStackLongID
    --
@@ -398,7 +392,7 @@ private command getPropertySets pObject, @xDataA, pAddress
    --
    try
       repeat for each line l in the custompropertysets of pObject
-         -- line 1 is "cREVGeneral", this is to catch the "cREVGeneral[...]" entries
+         // line 1 is "cREVGeneral", this is to catch the "cREVGeneral[...]" entries
          if l begins with line 1 of sSkipSets then next repeat
          if l is among the lines of sSkipSets then next repeat
          put the customproperties[l] of pObject into \
@@ -571,7 +565,7 @@ private function getPrettyJson pData, pIndentSize
             break
          case quote
             put true into tInString
-            -- fall through to default
+            // fall through to default
          default
             put tPoint after tFormatted
       end switch
@@ -637,9 +631,11 @@ private command _log pText
    put tText after url ("file:" & sLogFile)
 end _log
 
+
 private function _base64md5 pData
    return base64encode(messageDigest(pData, "MD5"))
 end _base64md5
+
 
 
 private function ____fileFunctions
