@@ -116,6 +116,12 @@
          "cSkipKeys":"",
          "cSkipSets":"cREVGeneral\ncREVGeometrycache\ncREVGeometrycacheIDs\nbwmScriptTracker\nSmartCrumbsVCW"
       },
+      "custompropertysets":{
+         "cREVLoadInfo":{
+            "inMenu":true,
+            "load":"startup"
+         }
+      },
       "longID":"stack \"bst\"",
       "properties":{
          "behavior":"button id 1004 of stack \"bst\"",
