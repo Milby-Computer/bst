@@ -1,7 +1,7 @@
 Script "stack_bst_button_id_1004"
 
 /*
-# Name: button "stackBehavior" of card id 1002 of stack "bst"
+# Name: button "stackBehavior" of card "BST_Card" of stack "bst"
 # ID:   button id 1004 of card id 1002 of stack "bst"
 # Hash: 2c4SELG5WMt5qZeuM8M3vg==
 */

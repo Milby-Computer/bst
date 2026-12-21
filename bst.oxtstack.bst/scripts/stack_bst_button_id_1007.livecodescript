@@ -1,0 +1,19 @@
+Script "stack_bst_button_id_1007"
+
+/*
+# Name: button "bstSaveFrontScript" of card "BST_Card" of stack "bst"
+# ID:   button id 1007 of card id 1002 of stack "bst"
+# Hash: mNeshbqac6Yw8BzeGCm99Q==
+*/
+
+
+on SaveStackRequest
+   local tStack, tFolder
+   put word -2 to -1 of the long name of the target into tStack
+   put (the filename of tStack) & ".bst" into tFolder
+   if there is a folder tFolder then
+      // stack has existing BST export, schedule update
+      send "bstProcessStack" && tStack to me in 200 milliseconds
+   end if
+   pass SaveStackRequest
+end SaveStackRequest

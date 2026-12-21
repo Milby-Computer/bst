@@ -7,14 +7,14 @@
       "cardIDs":1002,
       "childcontrols":{
          "1002":{
-            "#name":"card id 1002",
+            "#name":"card \"BST_Card\"",
             "childcontrols":{
                "1003":{
-                  "#name":"button \"bstBehavior\"",
+                  "#name":"button \"bstBackScript\"",
                   "properties":{
                      "id":1003,
                      "layer":1,
-                     "name":"bstBehavior",
+                     "name":"bstBackScript",
                      "rect":"128,32,264,60",
                      "traversalOn":false
                   }
@@ -28,10 +28,63 @@
                      "rect":"134,66,262,89",
                      "traversalOn":false
                   }
+               },
+               "1005":{
+                  "#name":"widget \"ExportOnSave\"",
+                  "$kind":"com.livecode.widget.switchbutton",
+                  "$state":{
+                     "highlight":true,
+                     "showBorder":true
+                  },
+                  "properties":{
+                     "id":1005,
+                     "layer":3,
+                     "name":"ExportOnSave",
+                     "rect":"138,118,186,141"
+                  }
+               },
+               "1006":{
+                  "#name":"field \"ExportOnSaveLabel\"",
+                  "custompropertysets":{
+                     "cRevTable":{
+                        "cellEdit":false,
+                        "cellFormat":false,
+                        "maxColumnCount":""
+                     }
+                  },
+                  "properties":{
+                     "autoHilite":false,
+                     "dontWrap":true,
+                     "fixedLineHeight":false,
+                     "htmlText":"<p>Export On Save:</p>",
+                     "id":1006,
+                     "layer":4,
+                     "lockText":true,
+                     "name":"ExportOnSaveLabel",
+                     "opaque":false,
+                     "rect":"34,118,141,141",
+                     "sharedText":true,
+                     "showBorder":false,
+                     "style":"transparent",
+                     "textAlign":"right",
+                     "textSize":12,
+                     "traversalOn":false
+                  }
+               },
+               "1007":{
+                  "#name":"button \"bstSaveFrontScript\"",
+                  "properties":{
+                     "id":1007,
+                     "layer":5,
+                     "name":"bstSaveFrontScript",
+                     "rect":"208,118,372,141",
+                     "traversalOn":false
+                  }
                }
             },
             "properties":{
-               "id":1002
+               "id":1002,
+               "name":"BST_Card"
             }
          }
       },
@@ -43,9 +96,9 @@
       "properties":{
          "behavior":"button id 1004 of stack \"bst\"",
          "fileName":"bst.oxtstack",
-         "id":1004,
+         "id":1007,
          "name":"bst",
-         "rect":"219,194,619,594",
+         "rect":"285,196,685,596",
          "textSize":16,
          "title":"Binary Stack Tracker"
       },

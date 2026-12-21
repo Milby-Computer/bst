@@ -1,9 +1,9 @@
 Script "stack_bst_button_id_1003"
 
 /*
-# Name: button "bstBehavior" of card id 1002 of stack "bst"
+# Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: e9ude+C8uzVAwQnOxz3+jA==
+# Hash: 5fmM/Mk/FXTcWGYjCxXJIg==
 */
 
 
@@ -73,7 +73,7 @@ on bstProcessStack pStack, pPath
 end bstProcessStack
 
 
-command exportStack pStackLongId, pPath
+private command exportStack pStackLongId, pPath
    local tDataA, tNewHash, tOldHash, tStackName
    --
    bstInitialize
@@ -98,10 +98,13 @@ command exportStack pStackLongId, pPath
    _log pStackLongId
    --
    put url ("binfile:" & pPath & tStackName & ".md5") into tOldHash
-   put messageDigest(url ("binfile:" & the filename of pStackLongId), "MD5") into tNewHash
+   if char -2 to -1 of tOldHash is not "==" then
+      put base64encode(tOldHash) into tOldHash
+   end if
+   put _base64md5(url ("binfile:" & the filename of pStackLongId)) into tNewHash
    if tOldHash is tNewHash then
       _log "Stack" && tStackName && "has not changed, skipping export"
-      --exit exportStack
+      exit exportStack
    end if
    --
    revDeleteFolder pPath & "assets"
@@ -123,7 +126,7 @@ command exportStack pStackLongId, pPath
 end exportStack
 
 
-command exportStackJson @xDataA, pPath
+private command exportStackJson @xDataA, pPath
    local tFileName, tJson
    --
    put getJson(xDataA) into tJson
@@ -133,7 +136,7 @@ command exportStackJson @xDataA, pPath
 end exportStackJson
 
 
-command getStackData pStackName, @xDataA, pPath
+private command getStackData pStackName, @xDataA, pPath
    local tAddress, tObjectLongID, tObjectLongName, tStackLongID
    --
    //_log "getStackData" && pStackName
@@ -191,13 +194,13 @@ command getStackData pStackName, @xDataA, pPath
 end getStackData
 
 
-command getChildControlData \
-      pStackName,      /* stack short name            */ \
-      @xDataA,         /* export data array           */ \
-      pObjectLongID,   /* long ID of parent control   */ \
-      pObjectLongName, /* long name of parent control */ \
-      pAddress         /* address in data array       */ \
-      pPath            /* path to export folder       */
+private command getChildControlData \
+      pStackName, \
+      @xDataA, \
+      pObjectLongID, \
+      pObjectLongName, \
+      pAddress, \
+      pPath
    local tChildControlIDs, tControlLongID, tControlLongName, tIndex
    local tSharedGroupIDs, tStackLongID
    --
@@ -245,7 +248,7 @@ command getChildControlData \
 end getChildControlData
 
 
-command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
+private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    local tFileName, tHeader, tScript
    --
    try
@@ -270,7 +273,7 @@ command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    put "/*" & lf after tHeader
    put "# Name:" && pObjectLongName & lf after tHeader
    put "# ID:  " && pObjectLongID & lf after tHeader
-   put "# Hash:" && base64encode(messageDigest(tScript, "MD5")) & lf after tHeader
+   put "# Hash:" && _base64md5(tScript) & lf after tHeader
    put "*/" & lf after tHeader
    --
    put tHeader & lf & lf before tScript
@@ -280,7 +283,7 @@ command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
 end exportScript
 
 
-command getUniqueProps pObject, @xDataA, pAddress
+private command getUniqueProps pObject, @xDataA, pAddress
    local tControl, tIndex, tKeys, tKind, tLeft, tProps, tRight
    --
    //_log "getUniqueProps" && pObject
@@ -364,7 +367,7 @@ command getUniqueProps pObject, @xDataA, pAddress
 end getUniqueProps
 
 
-command getNonSharedText pObject, @xDataA, pAddress
+private command getNonSharedText pObject, @xDataA, pAddress
    local tCardIds, tControl
    --
    put xDataA[pAddress[1]]["cardIDs"] into tCardIds
@@ -381,7 +384,7 @@ command getNonSharedText pObject, @xDataA, pAddress
 end getNonSharedText
 
 
-command getPropertySets pObject, @xDataA, pAddress
+private command getPropertySets pObject, @xDataA, pAddress
    local tControl, tIndex
    --
    //_log "getPropertySets" && pObject
@@ -418,7 +421,7 @@ command getPropertySets pObject, @xDataA, pAddress
 end getPropertySets
 
 
-command processArray @xDataA
+private command processArray @xDataA
    local tKeys, tLevel, tObject, tPath
    --
    if xDataA is not an array then exit processArray
@@ -452,7 +455,7 @@ command processArray @xDataA
 end processArray
 
 
-command processKey @xDataA, pPath, pObject
+private command processKey @xDataA, pPath, pObject
    local tExtension, tFileName, tIsImageText, tKey, tProp
    --
    repeat for each element tElement in pPath
@@ -487,7 +490,7 @@ command processKey @xDataA, pPath, pObject
 end processKey
 
 
-command getTemplateProps
+private command getTemplateProps
    put the properties of the templateAudioClip into sTemplatePropsA["audioclip"]
    put the properties of the templateButton into sTemplatePropsA["button"]
    put the properties of the templateCard into sTemplatePropsA["card"]
@@ -512,7 +515,7 @@ private function ____json
 end ____json
 
 # figure out the json handler to use
-function getJson pData
+private function getJson pData
    switch getIde()
       case "HyperXTalk"
          return JSONStringify(pData, empty, true)
@@ -528,7 +531,7 @@ end getJson
 
 
 # pretty output for OXT
-function getPrettyJson pData, pIndentSize
+private function getPrettyJson pData, pIndentSize
    local tFormatted, tIndent
    local tInEscape = "false"
    local tInString = "false"
@@ -579,7 +582,7 @@ end getPrettyJson
 
 
 # figure out which engine being used
-function getIde
+private function getIde
    local tHome
    --
    try
@@ -614,7 +617,7 @@ private function _longName pObjectLongID, pParentLongName
 end _longName
 
 
-function _q pText
+private function _q pText
    return quote & pText & quote
 end _q
 
@@ -634,13 +637,16 @@ private command _log pText
    put tText after url ("file:" & sLogFile)
 end _log
 
+private function _base64md5 pData
+   return base64encode(messageDigest(pData, "MD5"))
+end _base64md5
 
 
 private function ____fileFunctions
 end ____fileFunctions
 
 # recursively make sure a folder path exists
-command ensureFolder pFolder
+private command ensureFolder pFolder
    set the itemDelimiter to slash
    repeat with x = 2 to the number of items of pFolder
       if there is no folder item 1 to x of pFolder then
@@ -650,7 +656,7 @@ command ensureFolder pFolder
 end ensureFolder
 
 
-function bstSanitizeFileName pFileName, pReplacement
+private function bstSanitizeFileName pFileName, pReplacement
    local tCleanName
    --
    // Default to removing invalid characters if no replacement is passed
