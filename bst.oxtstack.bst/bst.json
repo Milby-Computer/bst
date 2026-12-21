@@ -15,7 +15,7 @@
                      "id":1003,
                      "layer":1,
                      "name":"bstBackScript",
-                     "rect":"24,198,188,221",
+                     "rect":"14,141,174,164",
                      "traversalOn":false
                   }
                },
@@ -25,7 +25,7 @@
                      "id":1004,
                      "layer":2,
                      "name":"stackBehavior",
-                     "rect":"24,268,188,291",
+                     "rect":"14,211,174,234",
                      "traversalOn":false
                   }
                },
@@ -35,12 +35,12 @@
                      "id":1007,
                      "layer":3,
                      "name":"bstSaveFrontScript",
-                     "rect":"24,233,188,256",
+                     "rect":"14,176,174,199",
                      "traversalOn":false
                   }
                },
                "1008":{
-                  "#name":"group id 1008",
+                  "#name":"group \"ExportOnSaveGroup\"",
                   "childcontrols":{
                      "1005":{
                         "#name":"widget \"ExportOnSave\"",
@@ -53,7 +53,7 @@
                            "id":1005,
                            "layer":5,
                            "name":"ExportOnSave",
-                           "rect":"122,18,170,41"
+                           "rect":"147,4,195,27"
                         }
                      },
                      "1006":{
@@ -69,18 +69,18 @@
                            "autoHilite":false,
                            "dontWrap":true,
                            "fixedLineHeight":false,
-                           "htmlText":"<p>Export On Save:</p>",
+                           "htmlText":"<p>BST - Export On Save:</p>",
                            "id":1006,
                            "layer":6,
                            "lockText":true,
                            "name":"ExportOnSaveLabel",
                            "opaque":false,
-                           "rect":"18,18,125,41",
+                           "rect":"4,4,147,27",
                            "sharedText":true,
                            "showBorder":false,
                            "style":"transparent",
-                           "textAlign":"right",
                            "textSize":12,
+                           "toolTip":"Enable BST export on save\nOnce a stack has a BST export folder, this option\nallows for updated exports after every save.",
                            "traversalOn":false
                         }
                      }
@@ -88,7 +88,21 @@
                   "properties":{
                      "id":1008,
                      "layer":4,
-                     "rect":"14,14,174,45"
+                     "name":"ExportOnSaveGroup",
+                     "rect":"0,0,199,31"
+                  }
+               },
+               "1009":{
+                  "#name":"field \"activeStack\"",
+                  "properties":{
+                     "htmlText":"<p>bst</p>",
+                     "id":1009,
+                     "layer":7,
+                     "lockText":true,
+                     "name":"activeStack",
+                     "rect":"8,31,191,55",
+                     "textSize":12,
+                     "toolTip":"Perform BST export\nIf stack does not have a BST export folder, one will\nbe created and the stack exported.  If already configured,\nthen a fresh export will be performed."
                   }
                }
             },
@@ -105,10 +119,12 @@
       "longID":"stack \"bst\"",
       "properties":{
          "behavior":"button id 1004 of stack \"bst\"",
+         "decorations":"default",
          "fileName":"bst.oxtstack",
-         "id":1008,
+         "id":1009,
+         "liveResizing":false,
          "name":"bst",
-         "rect":"285,196,685,596",
+         "rect":"957,61,1156,127",
          "textSize":16,
          "title":"Binary Stack Tracker"
       },

@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: CkrER95aU8PwTplCzsqv4A==
+# Hash: TdRLj10WhN5sR+TBmo+fmQ==
 */
 
 
@@ -47,8 +47,10 @@ on bstProcessStack pStack, pPath
    --
    put kDefaultPath & pStack & ".log" into sLogFile
    set the itemdel to "/"
-   put the filename of stack pStack into tFileName
-   if tFileName is empty and pPath is empty then
+   try
+      put the filename of stack pStack into tFileName
+   end try
+   if tFileName is empty then
       _log "Cannot process an unsaved stack:" && pStack
       exit bstProcessStack
    end if
@@ -526,14 +528,14 @@ end getJson
 
 # pretty output for OXT
 private function getPrettyJson pData, pIndentSize
-   local tFormatted, tIndent
+   local tFormatted, tIndent, tSpace
    local tInEscape = "false"
    local tInString = "false"
    --
    if pIndentSize is not an integer or pIndentSize > 10 then put 3 into pIndentSize
    --
    repeat for pIndentSize
-      put space after kSpace
+      put space after tSpace
    end repeat
    --
    repeat for each codepoint tPoint in pData
@@ -552,7 +554,7 @@ private function getPrettyJson pData, pIndentSize
       switch tPoint
          case "{"
          case "["
-            put kSpace after tIndent
+            put tSpace after tIndent
             put tPoint & lf & tIndent after tFormatted
             break
          case "}"
@@ -641,7 +643,7 @@ end _base64md5
 private function ____fileFunctions
 end ____fileFunctions
 
-# recursively make sure a folder path exists
+# make sure an entire folder path exists
 private command ensureFolder pFolder
    set the itemDelimiter to slash
    repeat with x = 2 to the number of items of pFolder
