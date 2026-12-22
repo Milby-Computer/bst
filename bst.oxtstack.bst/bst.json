@@ -39,65 +39,12 @@
                      "traversalOn":false
                   }
                },
-               "1008":{
-                  "#name":"group \"ExportOnSaveGroup\"",
-                  "childcontrols":{
-                     "1005":{
-                        "#name":"widget \"ExportOnSave\"",
-                        "$kind":"com.livecode.widget.switchbutton",
-                        "$state":{
-                           "highlight":true,
-                           "showBorder":true
-                        },
-                        "properties":{
-                           "id":1005,
-                           "layer":5,
-                           "name":"ExportOnSave",
-                           "rect":"147,4,195,27"
-                        }
-                     },
-                     "1006":{
-                        "#name":"field \"ExportOnSaveLabel\"",
-                        "custompropertysets":{
-                           "cRevTable":{
-                              "cellEdit":false,
-                              "cellFormat":false,
-                              "maxColumnCount":""
-                           }
-                        },
-                        "properties":{
-                           "autoHilite":false,
-                           "dontWrap":true,
-                           "fixedLineHeight":false,
-                           "htmlText":"<p>BST - Export On Save:</p>",
-                           "id":1006,
-                           "layer":6,
-                           "lockText":true,
-                           "name":"ExportOnSaveLabel",
-                           "opaque":false,
-                           "rect":"4,4,147,27",
-                           "sharedText":true,
-                           "showBorder":false,
-                           "style":"transparent",
-                           "textSize":12,
-                           "toolTip":"Enable BST export on save\nOnce a stack has a BST export folder, this option\nallows for updated exports after every save.",
-                           "traversalOn":false
-                        }
-                     }
-                  },
-                  "properties":{
-                     "id":1008,
-                     "layer":4,
-                     "name":"ExportOnSaveGroup",
-                     "rect":"0,0,199,31"
-                  }
-               },
                "1009":{
                   "#name":"field \"activeStack\"",
                   "properties":{
                      "htmlText":"<p>bst</p>",
                      "id":1009,
-                     "layer":7,
+                     "layer":4,
                      "lockText":true,
                      "name":"activeStack",
                      "rect":"8,31,191,55",
@@ -130,7 +77,7 @@
          "id":1009,
          "liveResizing":false,
          "name":"bst",
-         "rect":"957,61,1156,127",
+         "rect":"919,58,1118,124",
          "textSize":16,
          "title":"Binary Stack Tracker"
       },
