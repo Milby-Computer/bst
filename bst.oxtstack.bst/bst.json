@@ -39,19 +39,6 @@
                      "traversalOn":false
                   }
                },
-               "1009":{
-                  "#name":"field \"activeStack\"",
-                  "properties":{
-                     "htmlText":"<p>bst</p>",
-                     "id":1009,
-                     "layer":4,
-                     "lockText":true,
-                     "name":"activeStack",
-                     "rect":"8,95,191,119",
-                     "textSize":12,
-                     "toolTip":"Perform BST export\nIf stack does not have a BST export folder, one will\nbe created and the stack exported.  If already configured,\nthen a fresh export will be performed."
-                  }
-               },
                "1010":{
                   "#name":"field \"bstLabel\"",
                   "custompropertysets":{
@@ -67,7 +54,7 @@
                      "fixedLineHeight":false,
                      "htmlText":"<p>BST</p>",
                      "id":1010,
-                     "layer":5,
+                     "layer":4,
                      "lockText":true,
                      "name":"bstLabel",
                      "opaque":false,
@@ -87,7 +74,7 @@
                      "hilited":true,
                      "id":1011,
                      "label":"Export",
-                     "layer":6,
+                     "layer":5,
                      "name":"ExportOnSave",
                      "opaque":false,
                      "rect":"41,0,107,22",
@@ -105,7 +92,7 @@
                      "autoHilite":false,
                      "id":1012,
                      "label":"Export mainstack",
-                     "layer":7,
+                     "layer":6,
                      "margins":8,
                      "menuMode":"pulldown",
                      "name":"StackMenu",

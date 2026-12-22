@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: J3Z7Zos4H848eEe1gUlTXg==
+# Hash: 98xS1bZU0PANs4yjYXGh+Q==
 */
 
 
@@ -17,22 +17,9 @@ on preOpenStack
    // ensure export is on if enabled
    send "hiliteChanged" to button "ExportOnSave"
    --
-   // get changes to the active stack to enable starting a BST export
-   revIDESubscribe "ideActiveStacksChanged"
-   --
    // saved toplevel, set to palette on open, move to right of menubar
    resetLocation
 end preOpenStack
-
-
-on ideActiveStacksChanged
-   local tMainStack
-   try
-      put the mainstack of stack revIDEGetPreference("IDEActiveStack") into tMainStack
-      if tMainStack begins with "rev" then put "bst" into tMainStack
-      set the text of field "activeStack" to tMainStack
-   end try
-end ideActiveStacksChanged
 
 
 on saveStackRequest

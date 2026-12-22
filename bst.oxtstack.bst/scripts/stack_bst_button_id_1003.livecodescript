@@ -3,12 +3,13 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: ti944jm+rGXdb63R7Yga/A==
+# Hash: DZFD9JohPjkqVFj5Us5oyg==
 */
 
 
 /*
 Binary Stack Tracker (BST)
+
 Use ".livecodescript" as extension for script exports since linting and syntax
 highlighting currently only works for files with that extension
 */
