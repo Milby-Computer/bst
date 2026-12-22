@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: s/XKvjoHiwQV4W/+hJeZYA==
+# Hash: sRk2xsyev8gCJPA/c45HFg==
 */
 
 
@@ -15,7 +15,7 @@ on preOpenStack
    insert the script of button "bstBackScript" into back
    --
    // ensure export is on if enabled
-   send "hiliteChanged" to widget "ExportOnSave"
+   send "hiliteChanged" to button "ExportOnSave"
    --
    // get changes to the active stack to enable starting a BST export
    revIDESubscribe "ideActiveStacksChanged"

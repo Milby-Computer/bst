@@ -51,6 +51,52 @@
                      "textSize":12,
                      "toolTip":"Perform BST export\nIf stack does not have a BST export folder, one will\nbe created and the stack exported.  If already configured,\nthen a fresh export will be performed."
                   }
+               },
+               "1010":{
+                  "#name":"field \"bstLabel\"",
+                  "custompropertysets":{
+                     "cRevTable":{
+                        "cellEdit":false,
+                        "cellFormat":false,
+                        "maxColumnCount":""
+                     }
+                  },
+                  "properties":{
+                     "autoHilite":false,
+                     "dontWrap":true,
+                     "fixedLineHeight":false,
+                     "htmlText":"<p>BST</p>",
+                     "id":1010,
+                     "layer":5,
+                     "lockText":true,
+                     "name":"bstLabel",
+                     "opaque":false,
+                     "rect":"0,0,41,23",
+                     "sharedText":true,
+                     "showBorder":false,
+                     "style":"transparent",
+                     "textSize":12,
+                     "textStyle":"bold",
+                     "traversalOn":false
+                  }
+               },
+               "1011":{
+                  "#name":"button \"ExportOnSave\"",
+                  "properties":{
+                     "hiliteBorder":false,
+                     "hilited":true,
+                     "id":1011,
+                     "label":"Export",
+                     "layer":6,
+                     "name":"ExportOnSave",
+                     "opaque":false,
+                     "rect":"41,0,107,22",
+                     "showBorder":false,
+                     "style":"checkbox",
+                     "textAlign":"left",
+                     "textSize":12,
+                     "toolTip":"Enable BST export on save\nOnce a stack has a BST export folder, this option\nallows for updated exports after every save."
+                  }
                }
             },
             "properties":{
@@ -74,10 +120,10 @@
          "behavior":"button id 1004 of stack \"bst\"",
          "decorations":"default",
          "fileName":"bst.oxtstack",
-         "id":1009,
+         "id":1011,
          "liveResizing":false,
          "name":"bst",
-         "rect":"919,58,1118,124",
+         "rect":"919,58,1118,132",
          "textSize":16,
          "title":"Binary Stack Tracker"
       },
