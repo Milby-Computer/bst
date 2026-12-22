@@ -47,7 +47,7 @@
                      "layer":4,
                      "lockText":true,
                      "name":"activeStack",
-                     "rect":"8,31,191,55",
+                     "rect":"8,95,191,119",
                      "textSize":12,
                      "toolTip":"Perform BST export\nIf stack does not have a BST export folder, one will\nbe created and the stack exported.  If already configured,\nthen a fresh export will be performed."
                   }
@@ -97,6 +97,26 @@
                      "textSize":12,
                      "toolTip":"Enable BST export on save\nOnce a stack has a BST export folder, this option\nallows for updated exports after every save."
                   }
+               },
+               "1012":{
+                  "#name":"button \"StackMenu\"",
+                  "properties":{
+                     "armBorder":false,
+                     "autoHilite":false,
+                     "id":1012,
+                     "label":"Export mainstack",
+                     "layer":7,
+                     "margins":8,
+                     "menuMode":"pulldown",
+                     "name":"StackMenu",
+                     "rect":"6,28,193,50",
+                     "style":"menu",
+                     "textAlign":"left",
+                     "textFont":"(Message)",
+                     "textSize":12,
+                     "toolTip":"Select a use mainstack to export\nOption to show all mainstacks",
+                     "traversalOn":false
+                  }
                }
             },
             "properties":{
@@ -107,7 +127,7 @@
       },
       "customproperties":{
          "cSkipKeys":"",
-         "cSkipSets":"cREVGeneral\ncREVGeometrycache\ncREVGeometrycacheIDs\nbwmScriptTracker\nSmartCrumbsVCW"
+         "cSkipSets":"cREVGeneral\nbwmScriptTracker\nSmartCrumbsVCW\nXcREVGeometrycache\nXcREVGeometrycacheIDs"
       },
       "custompropertysets":{
          "cREVLoadInfo":{
@@ -120,7 +140,7 @@
          "behavior":"button id 1004 of stack \"bst\"",
          "decorations":"default",
          "fileName":"bst.oxtstack",
-         "id":1011,
+         "id":1012,
          "liveResizing":false,
          "name":"bst",
          "rect":"919,58,1118,132",

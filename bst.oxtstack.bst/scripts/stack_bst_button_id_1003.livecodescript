@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: TdRLj10WhN5sR+TBmo+fmQ==
+# Hash: ti944jm+rGXdb63R7Yga/A==
 */
 
 
@@ -52,6 +52,7 @@ on bstProcessStack pStack, pPath
    end try
    if tFileName is empty then
       _log "Cannot process an unsaved stack:" && pStack
+      return "error:  unsaved stack"
       exit bstProcessStack
    end if
    if pPath is empty then
@@ -70,6 +71,7 @@ on bstProcessStack pStack, pPath
    catch e
       if tStack is empty then put pPath && pStack into tStack
       _log "Cannot process" && tStack & lf & e
+      return "error:  cannot process stack"
       exit bstProcessStack
    end try
 end bstProcessStack

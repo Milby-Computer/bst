@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: sRk2xsyev8gCJPA/c45HFg==
+# Hash: J3Z7Zos4H848eEe1gUlTXg==
 */
 
 
@@ -40,6 +40,7 @@ on saveStackRequest
    set the decorations of stack "bst" to "default"
    set the effective topLeft of this stack to (the right of stack "revMenubar"),\
          (the top of stack "revMenubar")
+   set the text of button "StackMenu" to empty
    pass saveStackRequest
 end saveStackRequest
 
@@ -47,6 +48,7 @@ end saveStackRequest
 on resetLocation
    set the decorations of stack "bst" to empty
    set the style of stack "bst" to "palette"
+   set the height of stack "bst" to 74
    set the topLeft of this stack to (the right of stack "revMenubar"),\
          (the top of stack "revMenubar")
 end resetLocation
