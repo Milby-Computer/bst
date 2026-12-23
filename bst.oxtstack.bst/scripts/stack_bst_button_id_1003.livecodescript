@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: DZFD9JohPjkqVFj5Us5oyg==
+# Hash: fcifoFmdFgLhZ8xuS/r8CQ==
 */
 
 
@@ -16,13 +16,12 @@ highlighting currently only works for files with that extension
 
 
 //>CONSTANTS
-constant kDefaultPath = "/Users/milby/Desktop/BST/"
 constant kDisableLog = (false)
 constant kExtension = ".livecodescript"
 
 //>LOCALS
-local sExportPath, sInitialized, sLogFile, sMissingTemplates, sSkipKeys
-local sSkipSets, sStackPath, sTemplatePropsA
+local sDefaultPath, sExportPath, sInitialized, sLogFile, sMissingTemplates
+local sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
 
 
 
@@ -35,7 +34,9 @@ on bstInitialize pReInitialize
       put the cSkipSets of this stack into sSkipSets
       put the cSkipKeys of this stack into sSkipKeys
       --
-      ensureFolder kDefaultPath
+      put specialFolderPath("desktop") & "/BST/" into sDefaultPath
+      --
+      ensureFolder sDefaultPath
       put true into sInitialized
    end if
 end bstInitialize
@@ -46,7 +47,7 @@ on bstProcessStack pStack, pPath
    --
    bstInitialize
    --
-   put kDefaultPath & pStack & ".log" into sLogFile
+   put sDefaultPath & pStack & ".log" into sLogFile
    set the itemdel to "/"
    try
       put the filename of stack pStack into tFileName
@@ -60,7 +61,7 @@ on bstProcessStack pStack, pPath
       put item 1 to -2 of tFileName into pPath
    end if
    if item 2 of pPath is "Applications" then
-      put kDefaultPath into pPath
+      put sDefaultPath into pPath
    end if
    if char -1 of pPath is not "/" then put "/" after pPath
    try

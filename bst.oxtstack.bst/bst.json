@@ -71,6 +71,7 @@
                   "#name":"button \"ExportOnSave\"",
                   "properties":{
                      "hiliteBorder":false,
+                     "hilited":true,
                      "id":1011,
                      "label":"Export",
                      "layer":5,
@@ -89,14 +90,13 @@
                   "properties":{
                      "armBorder":false,
                      "autoHilite":false,
-                     "hilited":true,
                      "id":1012,
                      "label":"Export mainstack...",
                      "layer":6,
                      "margins":8,
                      "menuMode":"option",
                      "name":"StackMenu",
-                     "rect":"6,28,193,50",
+                     "rect":"6,26,193,56",
                      "style":"menu",
                      "text":"Export mainstack...",
                      "textAlign":"left",
