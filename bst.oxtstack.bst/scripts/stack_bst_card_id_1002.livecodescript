@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: 98xS1bZU0PANs4yjYXGh+Q==
+# Hash: QPfaI8+YdsnLrqH7/mE81Q==
 */
 
 
@@ -27,7 +27,7 @@ on saveStackRequest
    set the decorations of stack "bst" to "default"
    set the effective topLeft of this stack to (the right of stack "revMenubar"),\
          (the top of stack "revMenubar")
-   set the text of button "StackMenu" to empty
+   set the text of button "StackMenu" to "Export mainstack..."
    pass saveStackRequest
 end saveStackRequest
 

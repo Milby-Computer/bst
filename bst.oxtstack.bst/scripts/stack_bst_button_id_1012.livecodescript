@@ -3,16 +3,19 @@ Script "stack_bst_button_id_1012"
 /*
 # Name: button "StackMenu" of card "BST_Card" of stack "bst"
 # ID:   button id 1012 of card id 1002 of stack "bst"
-# Hash: g3acgMRVPtS5BvQOg1TO+Q==
+# Hash: ivpyimuhSqYYPdt2174XAw==
 */
 
 
 on menuPick pItemName
-   bstProcessStack pItemName
-   if the result is empty then
-      answer "BST exported mainstack" && pItemName
-   else
-      answer "BST could not export" && pItemName & lf & lf & the result
+   set the text of me to "Export mainstack..."
+   if pItemName is not "Export mainstack..." then
+      bstProcessStack pItemName
+      if the result is empty then
+         answer "BST exported mainstack" && pItemName
+      else
+         answer "BST could not export" && pItemName & lf & lf & the result
+      end if
    end if
 end menuPick
 
@@ -32,7 +35,7 @@ on mouseDown pButtonNumber
       end if
    end repeat
    delete char -1 of tStacks
-   set the text of button "StackMenu" to tStacks
+   set the text of button "StackMenu" to "Export mainstack..." & lf & tStacks
 end mouseDown
 
 
@@ -43,4 +46,5 @@ end mouseEnter
 
 on mouseLeave
    set the hilite of me to false
+   set the text of me to "Export mainstack..."
 end mouseLeave

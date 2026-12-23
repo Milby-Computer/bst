@@ -71,7 +71,6 @@
                   "#name":"button \"ExportOnSave\"",
                   "properties":{
                      "hiliteBorder":false,
-                     "hilited":true,
                      "id":1011,
                      "label":"Export",
                      "layer":5,
@@ -90,18 +89,20 @@
                   "properties":{
                      "armBorder":false,
                      "autoHilite":false,
+                     "hilited":true,
                      "id":1012,
-                     "label":"Export mainstack",
+                     "label":"Export mainstack...",
                      "layer":6,
                      "margins":8,
-                     "menuMode":"pulldown",
+                     "menuMode":"option",
                      "name":"StackMenu",
                      "rect":"6,28,193,50",
                      "style":"menu",
+                     "text":"Export mainstack...",
                      "textAlign":"left",
                      "textFont":"(Message)",
                      "textSize":12,
-                     "toolTip":"Select a use mainstack to export\nOption to show all mainstacks",
+                     "toolTip":"Select a user mainstack to export\nOption to show all mainstacks",
                      "traversalOn":false
                   }
                }
@@ -130,7 +131,7 @@
          "id":1012,
          "liveResizing":false,
          "name":"bst",
-         "rect":"919,58,1118,132",
+         "rect":"957,61,1156,135",
          "textSize":16,
          "title":"Binary Stack Tracker"
       },

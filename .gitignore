@@ -1,5 +1,8 @@
 # Specific files #
 ##################
+# copied and renamed file from hxt-bst repo so both could be open at the same time
+# don't need it in this repo since just using as a reference
+hxt-bst.hyperxtalk
 
 # Packages #
 ############
