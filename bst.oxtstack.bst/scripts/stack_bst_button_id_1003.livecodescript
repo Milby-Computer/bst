@@ -3,24 +3,32 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: fcifoFmdFgLhZ8xuS/r8CQ==
+# Hash: lvEgeOoSqYOPzDBRA462uw==
 */
 
 
 /*
 Binary Stack Tracker (BST)
 
-Use ".livecodescript" as extension for script exports since linting and syntax
+Each stack can set preferences:
+- ExportPath: path where the BST folder is placed; empty places is beside the stack
+- SkipSets: custom property sets to ignore; empty uses the default set; NONE will skip nothing
+- SkipKeys: custom property key to ignore from the default set
+
+Uses ".livecodescript" as extension for script exports since linting and syntax
 highlighting currently only works for files with that extension
 */
 
 
 //>CONSTANTS
+constant kDefaultSettings = "bstDefaultSettings"
 constant kDisableLog = (false)
 constant kExtension = ".livecodescript"
+constant kSettings = "bstSettings"
+constant kSkipNothing = "NONE"
 
 //>LOCALS
-local sDefaultPath, sExportPath, sInitialized, sLogFile, sMissingTemplates
+local sDesktopPath, sExportPath, sInitialized, sLogFile, sMissingTemplates
 local sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
 
 
@@ -28,52 +36,65 @@ local sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
 private function ____bst
 end ____bst
 on bstInitialize pReInitialize
+   put the cSkipSets of this stack into sSkipSets
+   put the cSkipKeys of this stack into sSkipKeys
+   --
    if sInitialized is not true or pReInitialize is true then
       getTemplateProps
       --
-      put the cSkipSets of this stack into sSkipSets
-      put the cSkipKeys of this stack into sSkipKeys
+      put specialFolderPath("desktop") & "/BST/" into sDesktopPath
       --
-      put specialFolderPath("desktop") & "/BST/" into sDefaultPath
-      --
-      ensureFolder sDefaultPath
+      ensureFolder sDesktopPath
       put true into sInitialized
    end if
 end bstInitialize
 
 
 on bstProcessStack pStack, pPath
-   local tFileName, tStack
+   local tFileName, tSettingsA, tStack
    --
    bstInitialize
+   put sDesktopPath & pStack & ".log" into sLogFile
    --
-   put sDefaultPath & pStack & ".log" into sLogFile
-   set the itemdel to "/"
-   try
-      put the filename of stack pStack into tFileName
-   end try
-   if tFileName is empty then
-      _log "Cannot process an unsaved stack:" && pStack
-      return "error:  unsaved stack"
-      exit bstProcessStack
-   end if
-   if pPath is empty then
-      put item 1 to -2 of tFileName into pPath
-   end if
-   if item 2 of pPath is "Applications" then
-      put sDefaultPath into pPath
-   end if
-   if char -1 of pPath is not "/" then put "/" after pPath
    try
       lock messages
       put the long id of stack (pStack) into tStack
       put the long id of stack (the mainstack of tStack) into tStack
       unlock messages
+   catch e
+      if tStack is empty then put pStack into tStack
+      _log "Cannot resolve mainstack for" && tStack & lf & e
+      return "error:  cannot resolve mainstack"
+      exit bstProcessStack
+   end try
+   try
+      put the filename of tStack into tFileName
+   end try
+   if tFileName is empty then
+      _log "Cannot process an unsaved stack:" && tStack
+      return "error:  unsaved stack"
+      exit bstProcessStack
+   end if
+   --
+   set the itemdel to "/"
+   if pPath is empty then
+      put getSettings(tStack) into tSettingsA
+      if tSettingsA["ExportPath"] is empty then
+         put item 1 to -2 of tFileName into pPath
+         if item 2 of pPath is "Applications" then
+            put sDesktopPath into pPath
+         end if
+      else
+         put tSettingsA["ExportPath"] into pPath
+      end if
+   end if
+   if char -1 of pPath is not "/" then put "/" after pPath
+   --
+   try
       exportStack tStack, pPath
    catch e
-      if tStack is empty then put pPath && pStack into tStack
-      _log "Cannot process" && tStack & lf & e
-      return "error:  cannot process stack"
+      _log "Error during export of" && tStack & lf & e
+      return "error:  cannot export stack" & lf & e
       exit bstProcessStack
    end try
 end bstProcessStack
@@ -81,8 +102,6 @@ end bstProcessStack
 
 private command exportStack pStackLongId, pPath
    local tDataA, tNewHash, tOldHash, tStackName
-   --
-   bstInitialize
    --
    set the itemdel to "/"
    put the short name of pStackLongId into tStackName
@@ -107,11 +126,13 @@ private command exportStack pStackLongId, pPath
    if char -2 to -1 of tOldHash is not "==" then
       put base64encode(tOldHash) into tOldHash
    end if
+   _log "Old hash:" && tOldHash
    put _base64md5(url ("binfile:" & the filename of pStackLongId)) into tNewHash
    if tOldHash is tNewHash then
       _log "Stack" && tStackName && "has not changed, skipping export"
       exit exportStack
    end if
+   _log "New hash:" && tNewHash
    --
    revDeleteFolder pPath & "assets"
    revDeleteFolder pPath & "scripts"
@@ -488,6 +509,32 @@ private command processKey @xDataA, pPath, pObject
       put "%file%:" && tFileName into xDataA[pPath]
    end if
 end processKey
+
+
+private function getSettings pStack
+   local tDefaultSettingsA, tSettingsA, tUpdate
+   --
+   put false into tUpdate
+   put the customProperties[kSettings] of pStack into tSettingsA
+   put the customProperties[kDefaultSettings] of this stack into tDefaultSettingsA
+   repeat for each key tKey in tDefaultSettingsA
+      if tKey is among the keys of tSettingsA then next repeat
+      put tDefaultSettingsA[tKey] into tSettingsA[tKey]
+      put true into tUpdate
+   end repeat
+   if tUpdate then
+      set the customProperties[kSettings] of pStack to tSettingsA
+   end if
+   if tSettingsA["SkipSets"] is not empty then
+      put tSettingsA["SkipSets"] into sSkipSets
+      if sSkipSets is kSkipNothing then put empty into sSkipSets
+   end if
+   if tSettingsA["SkipKeys"] is not empty then
+      put tSettingsA["SkipKeys"] into sSkipKeys
+      if sSkipKeys is kSkipNothing then put empty into sSkipKeys
+   end if
+   return tSettingsA
+end getSettings
 
 
 private command getTemplateProps

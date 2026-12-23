@@ -118,6 +118,16 @@
          "cSkipSets":"cREVGeneral\nbwmScriptTracker\nSmartCrumbsVCW\nXcREVGeometrycache\nXcREVGeometrycacheIDs"
       },
       "custompropertysets":{
+         "bstDefaultSettings":{
+            "ExportPath":"",
+            "SkipKeys":"",
+            "SkipSets":""
+         },
+         "bstSettings":{
+            "ExportPath":"",
+            "SkipKeys":"",
+            "SkipSets":""
+         },
          "cREVLoadInfo":{
             "inMenu":true,
             "load":"startup"
