@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: lvEgeOoSqYOPzDBRA462uw==
+# Hash: aln02KXaJqyp4wCzTaRxdw==
 */
 
 
@@ -122,6 +122,7 @@ private command exportStack pStackLongId, pPath
    _log lf
    _log pStackLongId
    --
+   // use hash of stack file to see if an export is needed
    put url ("binfile:" & pPath & tStackName & ".md5") into tOldHash
    if char -2 to -1 of tOldHash is not "==" then
       put base64encode(tOldHash) into tOldHash
@@ -134,17 +135,26 @@ private command exportStack pStackLongId, pPath
    end if
    _log "New hash:" && tNewHash
    --
-   revDeleteFolder pPath & "assets"
-   revDeleteFolder pPath & "scripts"
-   ensureFolder pPath & "assets/"
+   // capture list of existing exported scripts to detect extra files later
    ensureFolder pPath & "scripts/"
+   put files(pPath & "scripts/") into tDataA["#oldscripts"]
    --
    getStackData tStackName, tDataA, pPath
    repeat for each line tSubstack in tDataA[tStackName]["#substacks"]
       getStackData tSubstack, tDataA, pPath
    end repeat
    --
+   // remove any remaining scripts on the list (extras - no longer in stack)
+   repeat for each line tFile in tDataA["#oldscripts"]
+      delete file pPath & "scripts/" & tFile
+   end repeat
+   delete variable tDataA["#oldscripts"]
+   --
+   // since not doing any imports, just clear and re-export assets
+   revDeleteFolder pPath & "assets"
+   ensureFolder pPath & "assets/"
    processArray tDataA
+   --
    exportStackJson tDataA, pPath
    put tNewHash into url ("binfile:" & pPath & tStackName & ".md5")
    --
@@ -185,6 +195,7 @@ private command getStackData pStackName, @xDataA, pPath
    getUniqueProps tStackLongID, xDataA, tAddress
    getPropertySets tStackLongID, xDataA, tAddress
    exportScript pStackName, tStackLongID, tStackLongID, pPath
+   filter xDataA["#oldscripts"] without the result
    put "childcontrols" into tAddress[2]
    --
    put tStackLongID into xDataA[pStackName]["longID"]
@@ -206,6 +217,7 @@ private command getStackData pStackName, @xDataA, pPath
       getUniqueProps tObjectLongID, xDataA, tAddress
       getPropertySets tObjectLongID, xDataA, tAddress
       exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
    end repeat
    --
@@ -216,6 +228,7 @@ private command getStackData pStackName, @xDataA, pPath
       getUniqueProps tObjectLongID, xDataA, tAddress
       getPropertySets tObjectLongID, xDataA, tAddress
       exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
    end repeat
 end getStackData
@@ -264,13 +277,14 @@ private command getChildControlData pStackName, @xDataA, pObjectLongID, pObjectL
       getUniqueProps tControlLongID, xDataA, pAddress
       getPropertySets tControlLongID, xDataA, pAddress
       exportScript pStackName, tControlLongID, tControlLongName, pPath
+      filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tControlLongID, tControlLongName, pAddress, pPath
    end repeat
 end getChildControlData
 
 
 private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
-   local tFileName, tHeader, tScript
+   local tFileName, tFullPathName, tHeader, tScript
    --
    try
       if pObjectLongID is empty then exit exportScript
@@ -299,8 +313,9 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    --
    put tHeader & lf & lf before tScript
    --
-   put pPath & "scripts/" & tFileName & kExtension into tFileName
-   put textEncode(tScript, "UTF-8") into url ("binfile:" & tFileName)
+   put pPath & "scripts/" & tFileName & kExtension into tFullPathName
+   put textEncode(tScript, "UTF-8") into url ("binfile:" & tFullPathName)
+   return tFileName & kExtension
 end exportScript
 
 
