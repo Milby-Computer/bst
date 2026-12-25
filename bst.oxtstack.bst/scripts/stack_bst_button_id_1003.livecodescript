@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: aln02KXaJqyp4wCzTaRxdw==
+# Hash: tVesi/YzdWGUHLu+Kw/jRg==
 */
 
 
@@ -28,13 +28,14 @@ constant kSettings = "bstSettings"
 constant kSkipNothing = "NONE"
 
 //>LOCALS
-local sDesktopPath, sExportPath, sInitialized, sLogFile, sMissingTemplates
-local sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
+local sDesktopPath, sExportPath, sInitialized, sLogFile, sMessage
+local sMissingTemplates, sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
+local sWatchedStacks
 
 
 
-private function ____bst
-end ____bst
+private function ____bstExport
+end ____bstExport
 on bstInitialize pReInitialize
    put the cSkipSets of this stack into sSkipSets
    put the cSkipKeys of this stack into sSkipKeys
@@ -51,7 +52,7 @@ end bstInitialize
 
 
 on bstProcessStack pStack, pPath
-   local tFileName, tSettingsA, tStack
+   local tFileName, tStack
    --
    bstInitialize
    put sDesktopPath & pStack & ".log" into sLogFile
@@ -78,15 +79,7 @@ on bstProcessStack pStack, pPath
    --
    set the itemdel to "/"
    if pPath is empty then
-      put getSettings(tStack) into tSettingsA
-      if tSettingsA["ExportPath"] is empty then
-         put item 1 to -2 of tFileName into pPath
-         if item 2 of pPath is "Applications" then
-            put sDesktopPath into pPath
-         end if
-      else
-         put tSettingsA["ExportPath"] into pPath
-      end if
+      put getBstPath(tStack) into pPath
    end if
    if char -1 of pPath is not "/" then put "/" after pPath
    --
@@ -128,7 +121,7 @@ private command exportStack pStackLongId, pPath
       put base64encode(tOldHash) into tOldHash
    end if
    _log "Old hash:" && tOldHash
-   put _base64md5(url ("binfile:" & the filename of pStackLongId)) into tNewHash
+   put base64md5(url ("binfile:" & the filename of pStackLongId)) into tNewHash
    if tOldHash is tNewHash then
       _log "Stack" && tStackName && "has not changed, skipping export"
       exit exportStack
@@ -160,6 +153,9 @@ private command exportStack pStackLongId, pPath
    --
    _log "Ending export"
    _log "========================================"
+   --
+   // when run from the IDE add the stack to the watch list
+   if the environment is "development" then bstWatchStack tStackName
 end exportStack
 
 
@@ -308,7 +304,7 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    put "/*" & lf after tHeader
    put "# Name:" && pObjectLongName & lf after tHeader
    put "# ID:  " && pObjectLongID & lf after tHeader
-   put "# Hash:" && _base64md5(tScript) & lf after tHeader
+   put "# Hash:" && base64md5(tScript) & lf after tHeader
    put "*/" & lf after tHeader
    --
    put tHeader & lf & lf before tScript
@@ -573,6 +569,89 @@ end getTemplateProps
 
 
 
+private function ____bstImport
+end ____bstImport
+command bstWatchStack pMainStack
+   local tPath, tStackLongId
+   --
+   put the long id of stack (pMainStack) into tStackLongId
+   put the long id of stack (the mainstack of tStackLongId) into tStackLongId
+   put getBstPath(tStackLongId) & (item -1 of the filename of tStackLongId) \
+         & ".bst/" into tPath
+   put tPath into sWatchedStacks[pMainStack]["folder"]
+   storeFileList pMainStack
+   bstWatchFolders
+end bstWatchStack
+
+
+command bstUnwatchStack pMainStack
+   delete variable sWatchedStacks[pMainStack]
+end bstUnwatchStack
+
+
+command bstWatchFolders
+   local tDetailedFiles, tHash, tPath
+   --
+   // Make sure there are not additional messages queued
+   if sMessage is not empty then
+      cancel sMessage
+      put empty into sMessage
+   end if
+   --
+   repeat for each key tMainStack in sWatchedStacks
+      put sWatchedStacks[tMainStack]["folder"] into tPath
+      put files(tPath,"detailed") into tDetailedFiles
+      put base64md5(tDetailedFiles) into tHash
+      if tHash is not sWatchedStacks[tMainStack]["hash"] then
+         bstImportScripts tMainstack, tDetailedFiles
+      end if
+   end repeat
+   --
+   if the number of lines in the keys of sWatchedStacks > 0 then
+      send "bstWatchFolders" to me in 1000 millisecs
+      put the result into sMessage
+   end if
+end bstWatchFolders
+
+
+command bstImportScripts pMainStack, pDetailedFiles
+   local tFile, tTime
+   --
+   // Make sure there are not additional messages queued
+   if sMessage is not empty then
+      cancel sMessage
+      put empty into sMessage
+   end if
+   --
+   filter pDetailedFiles with "stack*"
+   repeat for each line tLine in pDetailedFiles
+      put item 1 of tLine into tFile
+      put item 5 of tLine into tTime
+      if tTime > sWatchedStacks[pMainStack]["files"][tFile] then
+         //loadScriptFile sFolderToWatch & tFile, sDataA
+      end if
+   end repeat
+   --
+   storeFileList pMainStack
+end bstImportScripts
+
+
+private command storeFileList pMainStack
+   local tDetailedFiles, tFile, tTime
+   --
+   delete variable sWatchedStacks[pMainStack]["files"]
+   put files(sWatchedStacks[pMainStack]["folder"],"detailed") into tDetailedFiles
+   put base64md5(tDetailedFiles) into sWatchedStacks[pMainStack]["hash"]
+   filter tDetailedFiles with "stack*"
+   repeat for each line tLine in tDetailedFiles
+      put item 1 of tLine into tFile
+      put item 5 of tLine into tTime
+      put tTime into sWatchedStacks[pMainStack]["files"][tFile]
+   end repeat
+end storeFileList
+
+
+
 private function ____json
 end ____json
 
@@ -700,9 +779,26 @@ private command _log pText
 end _log
 
 
-private function _base64md5 pData
+private function base64md5 pData
    return base64encode(messageDigest(pData, "MD5"))
-end _base64md5
+end base64md5
+
+
+private function getBstPath pStackLongId
+   local tPath, tSettingsA
+   --
+   set the itemdel to "/"
+   put getSettings(pStackLongId) into tSettingsA
+   if tSettingsA["ExportPath"] is empty then
+      put item 1 to -2 of the filename of pStackLongId into tPath
+      if item 2 of tPath is "Applications" then
+         put sDesktopPath into tPath
+      end if
+   else
+      put tSettingsA["ExportPath"] into tPath
+   end if
+   return tPath
+end getBstPath
 
 
 
