@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: IR3ds1EFdTOOAm/qDTz74A==
+# Hash: oTs0+ireQmZOHqjP02sZ+w==
 */
 
 
@@ -17,9 +17,24 @@ on preOpenStack
    // ensure export is on if enabled
    send "hiliteChanged" to button "ExportOnSave"
    --
+   // watch for stacks being closed to remove from watch list
+   revIDESubscribe "ideCloseStackRequest"
+   --
    // saved toplevel, set to palette on open, move to right of menubar
    resetLocation
 end preOpenStack
+
+
+on ideCloseStackRequest pLongID
+   local tStack
+   --
+   try
+      lock messages
+      put the mainstack of pLongID into tStack
+      bstUnwatchStack tStack
+      unlock messages
+   end try
+end ideCloseStackRequest
 
 
 on saveStackRequest

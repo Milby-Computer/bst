@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: bItY5w8KGZD3N7jpksjVbg==
+# Hash: bmnmZiyI2I8uIXtddplIOQ==
 */
 
 
@@ -24,6 +24,7 @@ highlighting currently only works for files with that extension
 constant kDefaultSettings = "bstDefaultSettings"
 constant kDisableLog = (false)
 constant kExtension = ".livecodescript"
+constant kForceOff = (true)
 constant kSettings = "bstSettings"
 constant kSkipNothing = "NONE"
 
@@ -127,6 +128,9 @@ private command exportStack pStackLongId, pPath
       exit exportStack
    end if
    _log "New hash:" && tNewHash
+   --
+   // disable updates while doing an export
+   bstScheduleWatch kForceOff
    --
    // capture list of existing exported scripts to detect extra files later
    ensureFolder pPath & "scripts/"
@@ -603,6 +607,21 @@ private function importIsEnabled
 end importIsEnabled
 
 
+command bstScheduleWatch pForceOff
+   if (pForceOff is not kForceOff) and importIsEnabled() and \
+         (the number of lines in the keys of sWatchedStacks > 0) then
+      send "bstWatchFolders" to me in 1000 millisecs
+      put the result into sMessage
+   else
+      // Cancel any queued message
+      if sMessage is not empty then
+         cancel sMessage
+         put empty into sMessage
+      end if
+   end if
+end bstScheduleWatch
+
+
 command bstWatchStack pMainStack
    local tPath, tStackLongId
    --
@@ -612,7 +631,7 @@ command bstWatchStack pMainStack
          & ".bst/scripts/" into tPath
    put tPath into sWatchedStacks[pMainStack]["folder"]
    storeFileList pMainStack
-   if importIsEnabled() then bstWatchFolders
+   bstScheduleWatch
 end bstWatchStack
 
 
@@ -639,21 +658,15 @@ command bstWatchFolders
       end if
    end repeat
    --
-   if importIsEnabled() and (the number of lines in the keys of sWatchedStacks > 0) then
-      send "bstWatchFolders" to me in 1000 millisecs
-      put the result into sMessage
-   end if
+   bstScheduleWatch
 end bstWatchFolders
 
 
 command bstImportScripts pMainStack, pDetailedFiles
    local tFile, tImportA, tTime
    --
-   // Make sure there are not additional messages queued
-   if sMessage is not empty then
-      cancel sMessage
-      put empty into sMessage
-   end if
+   // make sure watch is not scheduled
+   bstScheduleWatch kForceOff
    --
    // TODO:  need to ensure log file is correct
    filter pDetailedFiles with "stack*"
