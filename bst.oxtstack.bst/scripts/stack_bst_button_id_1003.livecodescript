@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: tVesi/YzdWGUHLu+Kw/jRg==
+# Hash: bItY5w8KGZD3N7jpksjVbg==
 */
 
 
@@ -279,8 +279,9 @@ private command getChildControlData pStackName, @xDataA, pObjectLongID, pObjectL
 end getChildControlData
 
 
-private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
-   local tFileName, tFullPathName, tHeader, tScript
+private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath, pImportA
+   local tFileName, tFullPathName, tHash, tHeader, tImportHash
+   local tScript
    --
    try
       if pObjectLongID is empty then exit exportScript
@@ -291,6 +292,7 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
    --
    //_log "exportScript" && pObjectLongID
    put the script of pObjectLongID into tScript
+   put base64md5(tScript) into tHash
    --
    // generate file name
    put "stack_" & pStackName into tFileName
@@ -298,18 +300,43 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath
       put "_" & word 1 to 3 of pObjectLongID after tFileName
    end if
    put bstSanitizeFileName(tFileName) into tFileName
+   put pPath & "scripts/" & tFileName & kExtension into tFullPathName
+   --
+   if importIsEnabled() then
+      if pImportA is empty then put getScriptFile(tFullPathName) into pImportA
+      put base64md5(pImportA["script"]) into tImportHash
+      if tImportHash is pImportA["hash"] then
+         // no actual change in the file (hash matches export)
+         _log "File time stamp changed but no actual changes:" && pObjectLongID
+      else if tHash is not pImportA["hash"] then
+         // script file hash does not match stack script hash
+         // changes made on both sides
+         _log "Changes made to script file and stack script:" && pObjectLongID
+         exit exportScript
+      else
+         // changes in script file only
+         put pImportA["script"] into tScript
+         try
+            set the script of pObjectLongID to tScript
+         catch e
+            _log "Unable to set script for" && pObjectLongID & "... retrying in 500 ms"
+            send "bstDeferSetScript pObjectLongID, tScript" \
+                  to this card in 500 milliseconds
+         end try
+         put base64md5(tScript) into tHash
+      end if
+   end if
    --
    // build file header
    put "Script" && _q(tFileName) & lf & lf into tHeader
    put "/*" & lf after tHeader
    put "# Name:" && pObjectLongName & lf after tHeader
    put "# ID:  " && pObjectLongID & lf after tHeader
-   put "# Hash:" && base64md5(tScript) & lf after tHeader
+   put "# Hash:" && tHash & lf after tHeader
    put "*/" & lf after tHeader
    --
    put tHeader & lf & lf before tScript
    --
-   put pPath & "scripts/" & tFileName & kExtension into tFullPathName
    put textEncode(tScript, "UTF-8") into url ("binfile:" & tFullPathName)
    return tFileName & kExtension
 end exportScript
@@ -571,16 +598,21 @@ end getTemplateProps
 
 private function ____bstImport
 end ____bstImport
+private function importIsEnabled
+   return false
+end importIsEnabled
+
+
 command bstWatchStack pMainStack
    local tPath, tStackLongId
    --
    put the long id of stack (pMainStack) into tStackLongId
    put the long id of stack (the mainstack of tStackLongId) into tStackLongId
    put getBstPath(tStackLongId) & (item -1 of the filename of tStackLongId) \
-         & ".bst/" into tPath
+         & ".bst/scripts/" into tPath
    put tPath into sWatchedStacks[pMainStack]["folder"]
    storeFileList pMainStack
-   bstWatchFolders
+   if importIsEnabled() then bstWatchFolders
 end bstWatchStack
 
 
@@ -607,7 +639,7 @@ command bstWatchFolders
       end if
    end repeat
    --
-   if the number of lines in the keys of sWatchedStacks > 0 then
+   if importIsEnabled() and (the number of lines in the keys of sWatchedStacks > 0) then
       send "bstWatchFolders" to me in 1000 millisecs
       put the result into sMessage
    end if
@@ -615,7 +647,7 @@ end bstWatchFolders
 
 
 command bstImportScripts pMainStack, pDetailedFiles
-   local tFile, tTime
+   local tFile, tImportA, tTime
    --
    // Make sure there are not additional messages queued
    if sMessage is not empty then
@@ -623,12 +655,15 @@ command bstImportScripts pMainStack, pDetailedFiles
       put empty into sMessage
    end if
    --
+   // TODO:  need to ensure log file is correct
    filter pDetailedFiles with "stack*"
    repeat for each line tLine in pDetailedFiles
       put item 1 of tLine into tFile
       put item 5 of tLine into tTime
       if tTime > sWatchedStacks[pMainStack]["files"][tFile] then
-         //loadScriptFile sFolderToWatch & tFile, sDataA
+         put getScriptFile(sWatchedStacks[pMainStack]["folder"] & tFile) into tImportA
+         exportScript tImportA["stack"], tImportA["id"], tImportA["name"], \
+               sWatchedStacks[pMainStack]["folder"], tImportA
       end if
    end repeat
    --
@@ -649,6 +684,24 @@ private command storeFileList pMainStack
       put tTime into sWatchedStacks[pMainStack]["files"][tFile]
    end repeat
 end storeFileList
+
+
+private function getScriptFile pFullPathName
+   local tFile, tImportA
+   --
+   put textDecode(url ("binfile:" & pFullPathName), "UTF-8") into tFile
+   put char 9 to -1 of line 4 of tFile into tImportA["name"]
+   put char 9 to -1 of line 5 of tFile into tImportA["id"]
+   put char 9 to -1 of line 6 of tFile into tImportA["hash"]
+   put line 10 to -1 of tFile into tImportA["script"]
+   if word -5 of tImportA["name"] is "stack" then
+      put char 2 to -2 of word -4 of tImportA["name"] into tImportA["stack"]
+   else
+      put char 2 to -2 of word -1 of tImportA["name"] into tImportA["stack"]
+   end if
+   --
+   return tImportA
+end getScriptFile
 
 
 

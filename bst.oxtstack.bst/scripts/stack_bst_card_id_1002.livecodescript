@@ -3,7 +3,7 @@ Script "stack_bst_card_id_1002"
 /*
 # Name: card "BST_Card" of stack "bst"
 # ID:   card id 1002 of stack "bst"
-# Hash: QPfaI8+YdsnLrqH7/mE81Q==
+# Hash: IR3ds1EFdTOOAm/qDTz74A==
 */
 
 
@@ -39,3 +39,13 @@ on resetLocation
    set the topLeft of this stack to (the right of stack "revMenubar"),\
          (the top of stack "revMenubar")
 end resetLocation
+
+
+command bstDeferSetScript pObjectLongID, pScript
+   try
+      set the script of pObjectLongID to pScript
+      put "Successfully set the script of" && pObjectLongID
+   catch e
+      put "Unable to set script of" && pObjectLongID
+   end try
+end bstDeferSetScript
