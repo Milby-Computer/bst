@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: bmnmZiyI2I8uIXtddplIOQ==
+# Hash: Avb1kKyJ60JfYESRVPA0Tw==
 */
 
 
@@ -29,9 +29,9 @@ constant kSettings = "bstSettings"
 constant kSkipNothing = "NONE"
 
 //>LOCALS
-local sDesktopPath, sExportPath, sInitialized, sLogFile, sMessage
-local sMissingTemplates, sSkipKeys, sSkipSets, sStackPath, sTemplatePropsA
-local sWatchedStacks
+local sDesktopPath, sErrors, sExportPath, sInitialized, sLogFile
+local sMessage, sMissingTemplates, sSkipKeys, sSkipSets, sStackPath
+local sTemplatePropsA, sWatchedStacks
 
 
 
@@ -78,7 +78,7 @@ on bstProcessStack pStack, pPath
       exit bstProcessStack
    end if
    --
-   set the itemdel to "/"
+   set the itemDelimiter to slash
    if pPath is empty then
       put getBstPath(tStack) into pPath
    end if
@@ -97,7 +97,7 @@ end bstProcessStack
 private command exportStack pStackLongId, pPath
    local tDataA, tNewHash, tOldHash, tStackName
    --
-   set the itemdel to "/"
+   set the itemDelimiter to slash
    put the short name of pStackLongId into tStackName
    put tStackName into tDataA["#mainstack"]
    put item 1 to -2 of the filename of pStackLongId into sStackPath
@@ -147,7 +147,7 @@ private command exportStack pStackLongId, pPath
    end repeat
    delete variable tDataA["#oldscripts"]
    --
-   // since not doing any imports, just clear and re-export assets
+   // since not doing any asset imports, just clear and re-export
    revDeleteFolder pPath & "assets"
    ensureFolder pPath & "assets/"
    processArray tDataA
@@ -155,6 +155,10 @@ private command exportStack pStackLongId, pPath
    exportStackJson tDataA, pPath
    put tNewHash into url ("binfile:" & pPath & tStackName & ".md5")
    --
+   if sErrors is not empty then
+      _log sErrors & lf
+      put empty into sErrors
+   end if
    _log "Ending export"
    _log "========================================"
    --
@@ -194,7 +198,7 @@ private command getStackData pStackName, @xDataA, pPath
    put pStackName into tAddress[1]
    getUniqueProps tStackLongID, xDataA, tAddress
    getPropertySets tStackLongID, xDataA, tAddress
-   exportScript pStackName, tStackLongID, tStackLongID, pPath
+   importExportScript pStackName, tStackLongID, tStackLongID, pPath
    filter xDataA["#oldscripts"] without the result
    put "childcontrols" into tAddress[2]
    --
@@ -216,7 +220,7 @@ private command getStackData pStackName, @xDataA, pPath
       put "bkgnd" into word 1 of tObjectLongName
       getUniqueProps tObjectLongID, xDataA, tAddress
       getPropertySets tObjectLongID, xDataA, tAddress
-      exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      importExportScript pStackName, tObjectLongID, tObjectLongName, pPath
       filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
    end repeat
@@ -227,7 +231,7 @@ private command getStackData pStackName, @xDataA, pPath
       put _longName(tObjectLongID, tStackLongID) into tObjectLongName
       getUniqueProps tObjectLongID, xDataA, tAddress
       getPropertySets tObjectLongID, xDataA, tAddress
-      exportScript pStackName, tObjectLongID, tObjectLongName, pPath
+      importExportScript pStackName, tObjectLongID, tObjectLongName, pPath
       filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tObjectLongID, tObjectLongName, tAddress, pPath
    end repeat
@@ -276,25 +280,25 @@ private command getChildControlData pStackName, @xDataA, pObjectLongID, pObjectL
       put _longName(tControlLongID, pObjectLongName) into tControlLongName
       getUniqueProps tControlLongID, xDataA, pAddress
       getPropertySets tControlLongID, xDataA, pAddress
-      exportScript pStackName, tControlLongID, tControlLongName, pPath
+      importExportScript pStackName, tControlLongID, tControlLongName, pPath
       filter xDataA["#oldscripts"] without the result
       getChildControlData pStackName, xDataA, tControlLongID, tControlLongName, pAddress, pPath
    end repeat
 end getChildControlData
 
 
-private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath, pImportA
+private command importExportScript pStackName, pObjectLongID, pObjectLongName, pPath, pImportA
    local tFileName, tFullPathName, tHash, tHeader, tImportHash
    local tScript
    --
    try
-      if pObjectLongID is empty then exit exportScript
-      if the script of pObjectLongID is empty then exit exportScript
+      if pObjectLongID is empty then exit importExportScript
+      if the script of pObjectLongID is empty then exit importExportScript
    catch e
-      exit exportScript
+      exit importExportScript
    end try
    --
-   //_log "exportScript" && pObjectLongID
+   //_log "importExportScript" && pObjectLongID
    put the script of pObjectLongID into tScript
    put base64md5(tScript) into tHash
    --
@@ -309,14 +313,21 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath, 
    if importIsEnabled() then
       if pImportA is empty then put getScriptFile(tFullPathName) into pImportA
       put base64md5(pImportA["script"]) into tImportHash
-      if tImportHash is pImportA["hash"] then
-         // no actual change in the file (hash matches export)
-         _log "File time stamp changed but no actual changes:" && pObjectLongID
-      else if tHash is not pImportA["hash"] then
+      if pImportA["id"] is empty then
+         // file missing, skip import
+      else if tImportHash is pImportA["hash"] then
+         if pImportA["import"] is true then
+            // no actual change in the file (hash matches export)
+            _log "File time stamp changed but no actual changes:" && pObjectLongID
+         end if
+      else if (tHash is not pImportA["hash"]) and (pImportA["hash"] is not "force") then
          // script file hash does not match stack script hash
          // changes made on both sides
-         _log "Changes made to script file and stack script:" && pObjectLongID
-         exit exportScript
+         // skipping export so changes are not lost
+         put "Changes made to script file and script in stack:" && pObjectLongID & lf after sErrors
+         // need to return the file name so file is not deleted
+         return tFileName & kExtension
+         exit importExportScript
       else
          // changes in script file only
          put pImportA["script"] into tScript
@@ -343,7 +354,7 @@ private command exportScript pStackName, pObjectLongID, pObjectLongName, pPath, 
    --
    put textEncode(tScript, "UTF-8") into url ("binfile:" & tFullPathName)
    return tFileName & kExtension
-end exportScript
+end importExportScript
 
 
 private command getUniqueProps pObject, @xDataA, pAddress
@@ -402,7 +413,7 @@ private command getUniqueProps pObject, @xDataA, pAddress
    if xDataA[pAddress]["properties"]["filename"] is not empty then
       put xDataA[pAddress]["properties"]["filename"] into tLeft
       put sStackPath into tRight
-      set the itemdel to "/"
+      set the itemDelimiter to slash
       repeat while item 1 of tLeft is item 1 of tRight
          delete item 1 of tLeft
          delete item 1 of tRight
@@ -603,7 +614,7 @@ end getTemplateProps
 private function ____bstImport
 end ____bstImport
 private function importIsEnabled
-   return false
+   return true
 end importIsEnabled
 
 
@@ -625,6 +636,7 @@ end bstScheduleWatch
 command bstWatchStack pMainStack
    local tPath, tStackLongId
    --
+   set the itemDelimiter to slash
    put the long id of stack (pMainStack) into tStackLongId
    put the long id of stack (the mainstack of tStackLongId) into tStackLongId
    put getBstPath(tStackLongId) & (item -1 of the filename of tStackLongId) \
@@ -675,7 +687,8 @@ command bstImportScripts pMainStack, pDetailedFiles
       put item 5 of tLine into tTime
       if tTime > sWatchedStacks[pMainStack]["files"][tFile] then
          put getScriptFile(sWatchedStacks[pMainStack]["folder"] & tFile) into tImportA
-         exportScript tImportA["stack"], tImportA["id"], tImportA["name"], \
+         put true into tImportA["import"]
+         importExportScript tImportA["stack"], tImportA["id"], tImportA["name"], \
                sWatchedStacks[pMainStack]["folder"], tImportA
       end if
    end repeat
@@ -706,7 +719,10 @@ private function getScriptFile pFullPathName
    put char 9 to -1 of line 4 of tFile into tImportA["name"]
    put char 9 to -1 of line 5 of tFile into tImportA["id"]
    put char 9 to -1 of line 6 of tFile into tImportA["hash"]
-   put line 10 to -1 of tFile into tImportA["script"]
+   // delete header to ensure script matches exactly
+   delete line 1 to 9 of tFile
+   put tFile into tImportA["script"]
+   --
    if word -5 of tImportA["name"] is "stack" then
       put char 2 to -2 of word -4 of tImportA["name"] into tImportA["stack"]
    else
@@ -853,7 +869,7 @@ end base64md5
 private function getBstPath pStackLongId
    local tPath, tSettingsA
    --
-   set the itemdel to "/"
+   set the itemDelimiter to slash
    put getSettings(pStackLongId) into tSettingsA
    if tSettingsA["ExportPath"] is empty then
       put item 1 to -2 of the filename of pStackLongId into tPath
@@ -863,6 +879,7 @@ private function getBstPath pStackLongId
    else
       put tSettingsA["ExportPath"] into tPath
    end if
+   if char -1 of tPath is not "/" then put "/" after tPath
    return tPath
 end getBstPath
 
