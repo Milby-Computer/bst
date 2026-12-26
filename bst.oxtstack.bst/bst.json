@@ -105,6 +105,24 @@
                      "toolTip":"Select a user mainstack to export\nOption to show all mainstacks",
                      "traversalOn":false
                   }
+               },
+               "1013":{
+                  "#name":"button \"ImportOnChange\"",
+                  "properties":{
+                     "hiliteBorder":false,
+                     "hilited":true,
+                     "id":1013,
+                     "label":"Import",
+                     "layer":7,
+                     "name":"ImportOnChange",
+                     "opaque":false,
+                     "rect":"107,0,173,22",
+                     "showBorder":false,
+                     "style":"checkbox",
+                     "textAlign":"left",
+                     "textSize":12,
+                     "toolTip":"Enable BST script import on change\nOnce a stack has a BST export folder, this option\nallows for updated imports when script files change."
+                  }
                }
             },
             "properties":{
@@ -138,7 +156,7 @@
          "behavior":"button id 1004 of stack \"bst\"",
          "decorations":"default",
          "fileName":"bst.oxtstack",
-         "id":1012,
+         "id":1013,
          "liveResizing":false,
          "name":"bst",
          "rect":"957,61,1156,135",

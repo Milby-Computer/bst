@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: Avb1kKyJ60JfYESRVPA0Tw==
+# Hash: A4GN8TOjl1V+5vHf3tKSMQ==
 */
 
 
@@ -614,7 +614,7 @@ end getTemplateProps
 private function ____bstImport
 end ____bstImport
 private function importIsEnabled
-   return true
+   return (the hilited of button "ImportOnChange")
 end importIsEnabled
 
 
@@ -680,7 +680,8 @@ command bstImportScripts pMainStack, pDetailedFiles
    // make sure watch is not scheduled
    bstScheduleWatch kForceOff
    --
-   // TODO:  need to ensure log file is correct
+   put sWatchedStacks[pMainStack]["folder"] & "../" & pMainStack & ".log" into sLogFile
+   --
    filter pDetailedFiles with "stack*"
    repeat for each line tLine in pDetailedFiles
       put item 1 of tLine into tFile
@@ -692,6 +693,11 @@ command bstImportScripts pMainStack, pDetailedFiles
                sWatchedStacks[pMainStack]["folder"], tImportA
       end if
    end repeat
+   --
+   if sErrors is not empty then
+      _log sErrors & lf
+      put empty into sErrors
+   end if
    --
    storeFileList pMainStack
 end bstImportScripts
