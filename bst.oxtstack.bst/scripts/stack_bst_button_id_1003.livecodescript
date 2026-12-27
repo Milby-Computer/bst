@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: 2nx6fDtIDrPhQFamQ1h1Pw==
+# Hash: ntapKYHDr4uv3lb2MoOxhQ==
 */
 
 
@@ -631,6 +631,9 @@ command bstScheduleWatch pForceOff
          put empty into sMessage
       end if
    end if
+   --
+   // prevent a stray "the result" looking like a failed export
+   return empty
 end bstScheduleWatch
 
 
