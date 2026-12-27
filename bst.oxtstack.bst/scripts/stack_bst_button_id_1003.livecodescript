@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: A4GN8TOjl1V+5vHf3tKSMQ==
+# Hash: 2nx6fDtIDrPhQFamQ1h1Pw==
 */
 
 
@@ -315,7 +315,7 @@ private command importExportScript pStackName, pObjectLongID, pObjectLongName, p
       put base64md5(pImportA["script"]) into tImportHash
       if pImportA["id"] is empty then
          // file missing, skip import
-      else if tImportHash is pImportA["hash"] then
+      else if (tImportHash is pImportA["hash"]) or (tImportHash is tHash) then
          if pImportA["import"] is true then
             // no actual change in the file (hash matches export)
             _log "File time stamp changed but no actual changes:" && pObjectLongID
@@ -325,6 +325,7 @@ private command importExportScript pStackName, pObjectLongID, pObjectLongName, p
          // changes made on both sides
          // skipping export so changes are not lost
          put "Changes made to script file and script in stack:" && pObjectLongID & lf after sErrors
+         put DiffCompare(tScript,pImportA["script"],5) & lf after sErrors
          // need to return the file name so file is not deleted
          return tFileName & kExtension
          exit importExportScript
@@ -675,13 +676,17 @@ end bstWatchFolders
 
 
 command bstImportScripts pMainStack, pDetailedFiles
-   local tFile, tImportA, tTime
+   local tFile, tImportA, tPath, tTime
    --
    // make sure watch is not scheduled
    bstScheduleWatch kForceOff
    --
-   put sWatchedStacks[pMainStack]["folder"] & "../" & pMainStack & ".log" into sLogFile
+   set the itemDelimiter to slash
+   put item 1 to -2 of sWatchedStacks[pMainStack]["folder"] into tPath
+   if char -1 of tPath is not "/" then put "/" after tPath
+   put tPath & pMainStack & "-import.log" into sLogFile
    --
+   set the itemDelimiter to comma
    filter pDetailedFiles with "stack*"
    repeat for each line tLine in pDetailedFiles
       put item 1 of tLine into tFile
@@ -690,7 +695,7 @@ command bstImportScripts pMainStack, pDetailedFiles
          put getScriptFile(sWatchedStacks[pMainStack]["folder"] & tFile) into tImportA
          put true into tImportA["import"]
          importExportScript tImportA["stack"], tImportA["id"], tImportA["name"], \
-               sWatchedStacks[pMainStack]["folder"], tImportA
+               tPath, tImportA
       end if
    end repeat
    --
