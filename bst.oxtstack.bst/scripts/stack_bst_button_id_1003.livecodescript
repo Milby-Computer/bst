@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: HhNGrSpwWXeGONjrk1G3PA==
+# Hash: rqriZDQkLkKi7K0gcCJf5A==
 */
 
 
@@ -157,6 +157,7 @@ private command exportStack pStackLongId, pPath
    if sErrors is not empty then
       _log sErrors & lf
       put empty into sErrors
+      answer "See" && sLogFile && "for error details."
    end if
    _log "Ending export"
    _log "========================================"
@@ -705,6 +706,7 @@ command bstImportScripts pMainStack, pDetailedFiles
    if sErrors is not empty then
       _log sErrors & lf
       put empty into sErrors
+      answer "See" && sLogFile && "for error details."
    end if
    --
    storeFileList pMainStack
