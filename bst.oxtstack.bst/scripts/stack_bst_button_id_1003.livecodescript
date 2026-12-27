@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: YkEMUbooYbJH9XlaOjTR0Q==
+# Hash: HhNGrSpwWXeGONjrk1G3PA==
 */
 
 
@@ -56,7 +56,7 @@ on bstProcessStack pStack, pPath
    local tFileName, tStack
    --
    bstInitialize
-   put sDesktopPath & pStack & ".log" into sLogFile
+   put sDesktopPath & "_export.log" into sLogFile
    --
    try
       lock messages
@@ -106,8 +106,7 @@ private command exportStack pStackLongId, pPath
    ensureFolder pPath
    put pPath into sExportPath
    --
-   put sExportPath & (item -1 of the filename of pStackLongId) \
-         & ".log" into sLogFile
+   put sExportPath & "_export.log" into sLogFile
    delete file sLogFile -- clear log file
    _log "========================================"
    _log "Starting export"
@@ -688,7 +687,7 @@ command bstImportScripts pMainStack, pDetailedFiles
    set the itemDelimiter to slash
    put item 1 to -2 of sWatchedStacks[pMainStack]["folder"] into tPath
    if char -1 of tPath is not "/" then put "/" after tPath
-   put tPath & pMainStack & "-import.log" into sLogFile
+   put tPath & "_import.log" into sLogFile
    --
    set the itemDelimiter to comma
    filter pDetailedFiles with "stack*"
