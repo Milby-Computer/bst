@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: ntapKYHDr4uv3lb2MoOxhQ==
+# Hash: YkEMUbooYbJH9XlaOjTR0Q==
 */
 
 
@@ -331,6 +331,7 @@ private command importExportScript pStackName, pObjectLongID, pObjectLongName, p
          exit importExportScript
       else
          // changes in script file only
+         _log "Importing script for:" && pObjectLongID
          put pImportA["script"] into tScript
          try
             set the script of pObjectLongID to tScript
