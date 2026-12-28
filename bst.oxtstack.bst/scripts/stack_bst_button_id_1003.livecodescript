@@ -3,7 +3,7 @@ Script "stack_bst_button_id_1003"
 /*
 # Name: button "bstBackScript" of card "BST_Card" of stack "bst"
 # ID:   button id 1003 of card id 1002 of stack "bst"
-# Hash: rqriZDQkLkKi7K0gcCJf5A==
+# Hash: QcN+Dy2vUKOZLQJWRdkuYQ==
 */
 
 
@@ -898,6 +898,18 @@ private function getBstPath pStackLongId
    if char -1 of tPath is not "/" then put "/" after tPath
    return tPath
 end getBstPath
+
+
+# external function used to determine if an export folder exists
+function bstExportFolder pStackLongId
+   local tPath
+   --
+   set the itemDelimiter to slash
+   put getBstPath(pStackLongId) into tPath
+   put tPath & (item -1 of the filename of pStackLongId) \
+         & ".bst/" into tPath
+   return tPath
+end bstExportFolder
 
 
 
